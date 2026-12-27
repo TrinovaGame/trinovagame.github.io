@@ -203,6 +203,20 @@ async function play(i) {
 	busy = false;
 }
 reset();
+
+// ---- anonymous count: one row when the page opens, one when the store button is pressed.
+// No cookie, nothing stored on the phone; the id lives only as long as the page.
+// The address is filled in when publishing (services/analytics_endpoint.txt).
+const COUNT = 'https://script.google.com/macros/s/AKfycbxlHv2yPkZbtTms8-upX3flTafjxjQ107fjCYBXSlDg2I4cRp8ZidkMBbezkHkBjpRx/exec', visit = Math.random().toString(36).slice(2, 12), ua = navigator.userAgent;
+const device = (/iPhone|iPad/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : 'other') + (/Instagram/.test(ua) ? '-instagram' : '');
+const count = (mode) => {
+	if (!COUNT.startsWith('http')) return;
+	const row = JSON.stringify({ id: `${visit}-${mode}`, player: visit, day: new Date().toLocaleDateString('sv'), mode, platform: device, version: 'indir' });
+	try { if (!(navigator.sendBeacon && navigator.sendBeacon(COUNT, row))) fetch(COUNT, { method: 'POST', mode: 'no-cors', keepalive: true, body: row }).catch(() => {}); } catch (e) {}
+};
+let pressed = false;
+count('site_open');
+$('#get').addEventListener('click', () => { if (!pressed) { pressed = true; count('site_click'); } });
 </script>
 </body>
 </html>
