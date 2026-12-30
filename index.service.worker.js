@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1794849733|2235257';
+const CACHE_VERSION = '1798660514|5417074';
 /** @type {string} */
 const CACHE_PREFIX = 'Trinova: Merge P-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -94,7 +94,7 @@ self.addEventListener(
 	 * @param {FetchEvent} event
 	 */
 	(event) => {
-		const isNavigate = event.request.mode === 'navigate';
+		const isNavigate = event.request.mode === 'navigate' && ['', 'index.html'].includes(new URL(event.request.url).pathname.replace(new URL(self.registration.scope).pathname, ''));
 		const url = event.request.url || '';
 		const referrer = event.request.referrer || '';
 		const base = referrer.slice(0, referrer.lastIndexOf('/') + 1);
