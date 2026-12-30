@@ -4,209 +4,377 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trinova: Merge Puzzle</title>
-<meta name="description" content="Her yerde oynayabileceğin bulmaca oyunu. iPhone ve iPad için ücretsiz.">
-<meta name="theme-color" content="#f3f5fb">
+<meta name="description" content="Üç aynı taşı yan yana getir, zinciri başlat. iPhone ve iPad için ücretsiz bulmaca oyunu.">
+<meta name="theme-color" content="#0e0822">
 <meta name="apple-itunes-app" content="app-id=6829238316">
-<meta property="og:title" content="Trinova: Merge Puzzle">
-<meta property="og:description" content="Her yerde oynayabileceğin bulmaca oyunu.">
+<meta property="og:title" content="10 saniye. Senden tüm istediğimiz bu.">
+<meta property="og:description" content="Üç aynı taşı yan yana getir, zinciri başlat. iPhone ve iPad için ücretsiz bulmaca oyunu.">
 <meta property="og:image" content="https://trinovagame.github.io/indir/icon.png">
-<link rel="icon" href="icon.png">
-<link rel="preload" as="image" href="meyve.webp">
+<link rel="icon" href="/indir/icon.png">
 <style>
-:root{--ink:#13131c;--blue:#0b63e5;--spring:cubic-bezier(.2,1.5,.4,1);--out:cubic-bezier(.16,1,.3,1)}
+:root{--soft:#b9b1d6;--gold:#ffd25a;--out:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:#f3f5fb}
-body{margin:0;color:var(--ink);font:500 17px/1.4 -apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;overflow-x:hidden}
-.sky{position:fixed;inset:-20%;z-index:-1;background:radial-gradient(45% 35% at 25% 20%,#e3d4ff,transparent 70%),radial-gradient(45% 35% at 80% 75%,#b9e0ff,transparent 70%);animation:drift 14s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate(6%,-5%) rotate(8deg) scale(1.1)}}
-main{max-width:460px;margin:0 auto;text-align:center;padding-bottom:calc(128px + env(safe-area-inset-bottom))}
-.logo{display:block;width:196px;margin:22px auto 0;overflow:visible}
-.logo g{transform-box:fill-box;transform-origin:center}
-.end .logo g{animation:pop .7s var(--spring) both}
-.end .logo .o{animation:roll .95s var(--out) both}
-@keyframes pop{from{transform:translateY(34px) scale(.3);opacity:0}}
-@keyframes roll{from{transform:translateX(190px) rotate(300deg);opacity:0}}
-.hero{height:calc(100svh - 104px);min-height:480px;max-height:800px;display:flex;flex-direction:column;align-items:center}
-.title{flex:none;margin:12px 0 14px;font-size:min(8.3vw,38px);line-height:1.1;font-weight:800;letter-spacing:-.04em}
-.deck{position:relative;flex:1;min-height:0;width:100%}
-.card{position:absolute;top:0;bottom:50px;left:50%;aspect-ratio:9/16;border-radius:30px;overflow:hidden;background:#111 center/cover;box-shadow:0 30px 70px rgba(20,24,70,.34);transition:transform .75s var(--out),opacity .5s;will-change:transform}
-.card video{width:100%;height:100%;object-fit:cover;display:block}
-.p0{transform:translateX(-50%);z-index:4}
-.p1{transform:translateX(-50%) translateY(30px) scale(.93);z-index:3}
-.p2{transform:translateX(-50%) translateY(56px) scale(.86);z-index:2;opacity:.75}
-.p3{transform:translateX(-50%) translateY(70px) scale(.8);z-index:1;opacity:0}
-.fly{transform:translateX(-190%) translateY(60px) rotate(-19deg);z-index:5;opacity:.9}
-section{padding:54px 20px 0}
-h2{font-size:40px;line-height:1.04;font-weight:800;letter-spacing:-.045em;margin:0 0 8px}
-.real{margin:0 0 14px;font-size:18px;line-height:1.35}
-.real b{font-weight:800;background:linear-gradient(100deg,#0b63e5,#7a4dff 50%,#e0246a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(100%,360px);min-height:50px;margin:0 auto 10px;text-align:left}
-.sub{color:#4d5163;margin:0;line-height:1.25}
-.board{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:9px;width:min(100%,360px);margin:0 auto;padding:13px;border-radius:32px;background:rgba(255,255,255,.72);box-shadow:0 26px 60px rgba(40,60,130,.18),inset 0 0 0 1.5px #fff;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.cell{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:19px;background:#e6eaf5;box-shadow:inset 0 2px 5px rgba(50,60,110,.13)}
-.cell img{position:absolute;inset:-4%;width:108%;height:108%;pointer-events:none}
-.cell.hint{background:#d7e8ff;animation:hint 1.1s ease-in-out infinite}
-@keyframes hint{50%{box-shadow:0 0 0 5px rgba(11,99,229,.35),0 0 26px rgba(11,99,229,.55)}}
-.next{display:inline-flex;flex:none;align-items:center;gap:4px;padding:2px 6px 2px 14px;font-size:15px;border-radius:30px;background:rgba(255,255,255,.72);font-weight:700}
-.next img{width:44px;height:44px}
-.fx{position:absolute;pointer-events:none;z-index:6}
-.pow{font-weight:900;font-size:40px;letter-spacing:-.04em;color:#ff3d7f;text-shadow:0 2px 0 #fff,0 0 18px #fff}
-.end .logo{width:270px;margin:34px auto 14px}
-.end .logo g{animation-play-state:paused}
-.end.in .logo g{animation-play-state:running}
-.end p{font-size:21px;margin:0 0 30px}
-footer{font-size:14px}
-footer a{color:#4d5163;margin:0 10px;padding:10px 0;display:inline-block}
-.bar{position:fixed;z-index:50;left:0;right:0;bottom:0;padding:26px 20px calc(12px + env(safe-area-inset-bottom));text-align:center}
-.bar:before{content:"";position:absolute;inset:0 0 -40px;z-index:-1;background:linear-gradient(rgba(243,245,251,0),#f3f5fb 30%)}
-.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;max-width:420px;height:62px;margin:0 auto;border-radius:22px;overflow:hidden;background:var(--blue);color:#fff;font-weight:800;font-size:min(19px,5vw);letter-spacing:-.01em;text-decoration:none;box-shadow:0 14px 34px rgba(11,99,229,.42);transition:transform .15s}
-.btn:active{transform:scale(.96)}
-.btn img{width:40px;height:40px;border-radius:11px}
-.btn:after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:35%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 3.4s 1.6s ease-in-out infinite}
-@keyframes shine{35%,to{left:120%}}
-.btn.go{animation:beat .55s var(--spring) 2}
-@keyframes beat{50%{transform:scale(1.06)}}
-.note{margin:7px 0 0;font-size:13px;color:#4d5163}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+html{background:#0e0822;height:100%;overflow:hidden}
+body{margin:0;color:#fff;font:500 16px/1.35 ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none;height:100svh;user-select:none;-webkit-user-select:none}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(75% 48% at 50% 46%,#3b2283 0,transparent 100%),radial-gradient(60% 30% at 0 100%,#123b6b 0,transparent 100%),radial-gradient(60% 30% at 100% 0,#5b1a55 0,transparent 100%)}
+button{font:inherit;color:inherit}
+main{height:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px calc(82px + env(safe-area-inset-bottom))}
+.top{position:relative;width:100%;max-width:440px;height:84px;flex:none}
+h1{position:absolute;inset:0;margin:0;display:grid;place-content:center;text-align:center;font-size:clamp(19px,5.9vw,25px);line-height:1.13;font-weight:800;letter-spacing:-.025em;text-wrap:balance;transition:opacity .25s,transform .4s var(--out)}
+h1 small{display:block;margin-top:3px;font-size:clamp(13.5px,3.9vw,16px);font-weight:600;letter-spacing:-.01em;color:var(--soft)}
+h1 b{color:var(--gold)}
+.race{position:absolute;left:4px;right:4px;top:52px;height:9px;border-radius:9px;background:rgba(255,255,255,.1);opacity:0;transition:opacity .3s}
+.race i{display:block;height:100%;width:100%;border-radius:9px;background:linear-gradient(90deg,#19b5f0,var(--gold));transform-origin:0 50%;transform:scaleX(0)}
+.on h1{opacity:0;transform:translateY(-14px)}
+.on .race.live{opacity:1}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;width:100%;max-width:440px;flex:none;padding:0 4px 8px;font-variant-numeric:tabular-nums}
+.hud div{font-size:12.5px;font-weight:600;color:var(--soft);line-height:1.15}
+.hud div:last-child{text-align:right}
+.hud b{display:block;font-size:25px;font-weight:800;letter-spacing:-.03em;color:#fff}
+.hud div:last-child b{color:var(--gold)}
+#clock{min-width:112px;text-align:center;font-size:60px;line-height:.86;font-weight:900;letter-spacing:-.06em}
+#clock.hot{color:#ff7d9f}
+.stage{position:relative;flex:none;width:min(100%,440px,calc((100svh - 258px)*.8333));min-width:270px;aspect-ratio:1080/1296}
+.stage canvas{position:absolute;left:-10%;top:-8.3333%;width:120%;height:116.6667%;pointer-events:none}
+.grid{position:absolute;left:5.55%;top:1.54%;width:88.9%;height:74.08%;display:grid;grid-template:repeat(5,1fr)/repeat(5,1fr);touch-action:none}
+.grid button{border:0;padding:0;background:none;touch-action:none}
+.tip{position:absolute;bottom:7%;width:35%;font-size:clamp(13px,3.8vw,16px);line-height:1.2;font-weight:600;color:var(--soft);transition:opacity .3s}
+.tip.l{left:2%;text-align:right}.tip.r{right:2%}
+.bar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;align-items:center;gap:11px;max-width:468px;margin:0 auto;padding:9px 14px calc(11px + env(safe-area-inset-bottom))}
+.bar img{width:46px;height:46px;border-radius:12px;flex:none}
+.bar p{margin:0;flex:1;font-size:13px;line-height:1.22;color:var(--soft)}
+.bar p b{display:block;color:#fff;font-weight:700}
+.get{flex:none;display:grid;place-content:center;min-height:44px;padding:0 19px;border:0;border-radius:22px;background:#fff;color:#1b0f3d;font-weight:800;font-size:16px;text-decoration:none}
+.end,.sheet{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center}
+[hidden]{display:none!important}
+.end{background:#0e0822;animation:in .45s var(--out)}
+@keyframes in{from{opacity:0}}
+.end video{position:absolute;left:0;right:0;top:0;width:100%;height:62%;object-fit:cover;object-position:50% 38%}
+.end:before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:62.5%;background:linear-gradient(rgba(14,8,34,.05) 35%,#0e0822)}
+.panel{position:relative;z-index:2;width:100%;max-width:440px;padding:0 20px calc(12px + env(safe-area-inset-bottom));animation:up .6s var(--out)}
+@keyframes up{from{transform:translateY(46px)}}
+.panel h2{margin:0;font-size:clamp(34px,10.6vw,46px);line-height:1;font-weight:900;letter-spacing:-.045em;text-wrap:balance}
+.panel .mine{margin:0 0 6px;font-size:16px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.panel p{margin:9px auto 15px;max-width:350px;color:#d3cce9;font-size:16px;line-height:1.32;text-wrap:balance}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;padding:8px 14px;border:0;border-radius:21px;background:linear-gradient(180deg,#ffdf7e,#ffbf34);color:#2a1500;font-weight:800;font-size:19px;letter-spacing:-.01em;text-decoration:none;box-shadow:0 10px 34px rgba(255,184,40,.34);transition:transform .15s}
+.btn:active,.get:active{transform:scale(.96)}
+.btn.quiet{margin-top:9px;min-height:52px;background:rgba(255,255,255,.11);color:#fff;font-size:clamp(14.5px,4.3vw,17px);box-shadow:none}
+.plain{min-height:46px;margin-top:3px;padding:0 18px;border:0;background:none;color:var(--soft);font-weight:700;font-size:15.5px}
+.legal{font-size:12.5px}.legal a{color:#a79fc6;padding:8px;display:inline-block}
+.sheet{z-index:50;background:rgba(6,3,18,.66)}
+.sheet .panel{padding-top:24px;border-radius:30px 30px 0 0;background:#1d1240}
+.sheet h2{font-size:27px;letter-spacing:-.03em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (max-height:600px){.top{height:52px}h1 small{display:none}.race{top:30px}#clock{font-size:48px}.stage{width:min(100%,calc((100svh - 206px)*.8333))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="sky"></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><mask id="n"><rect x="291" y="-20" width="140" height="140" fill="#fff"/><path transform="translate(361 50)" d="M0 -40C4 -9 9 -4 40 0C9 4 4 9 0 40C-4 9 -9 4 -40 0C-9 -4 -4 -9 0 -40Z"/></mask></defs></svg>
 <main>
-<div class="hero">
-<svg class="logo" viewBox="-12 -16 614 132" role="img" aria-label="Trinova">
-<g style="animation-delay:0.15s"><path fill="#15121F" d="M0 0H82V25A27 27 0 0 0 55 52V100H27V52A27 27 0 0 0 0 25Z"/></g>
-<g style="animation-delay:0.21s"><path fill="#15121F" fill-rule="evenodd" transform="translate(89)" d="M0 0H45A32.5 32.5 0 0 1 61 60L80 100H0ZM41 21A11.5 11.5 0 1 0 41 44A11.5 11.5 0 1 0 41 21ZM27 100L39.5 71L52 100Z"/></g>
-<g style="animation-delay:0.27s" fill="#15121F"><rect x="176" width="30" height="30" rx="4"/><rect x="176" y="35" width="30" height="30" rx="4"/><rect x="176" y="70" width="30" height="30" rx="4"/></g>
-<g style="animation-delay:0.33s"><path fill="#15121F" fill-rule="evenodd" transform="translate(215)" d="M0 0H84V100H0ZM33 0L57 47V0ZM27 53V100H51Z"/></g>
-<g class="o" style="animation-delay:0.25s"><circle cx="361" cy="50" r="53" fill="#19B5F0" mask="url(#n)"/></g>
-<g style="animation-delay:0.47s"><path transform="translate(424)" d="M4 3H96L50 95Z" fill="#FFB81C" stroke="#FFB81C" stroke-width="7" stroke-linejoin="round"/></g>
-<g style="animation-delay:0.55s"><path transform="translate(488)" d="M50 5L96 97H4Z" fill="#FF3D7F" stroke="#FF3D7F" stroke-width="7" stroke-linejoin="round"/></g>
-</svg>
-<h1 class="title">Ücretsiz bulmaca oyunu</h1>
-<div class="deck" aria-hidden="true"></div>
-</div>
-<section>
-<h2>Bir dene.</h2>
-<p class="real">Bu sadece küçük bir tadımlık.<br><b>Gerçek oyun çok daha kaliteli.</b></p>
-<div class="row"><p class="sub" id="say" aria-live="polite">Parlayan kareye dokun.</p><div class="next">Elindeki <img id="next" src="t1.webp" alt=""></div></div>
-<div class="board" id="board"></div>
-</section>
-<section class="end">
-<h2>Gerisi oyunda.</h2>
-<div id="endlogo"></div>
-<p>Ücretsiz. App Store'da.</p>
-<footer><a href="/privacy.html">Gizlilik</a><a href="/support.html">Destek</a></footer>
-</section>
+<div class="top"><h1 id="ask"></h1><div class="race" id="race"><i></i></div></div>
+<div class="hud"><div>Sen<b id="score">0</b></div><span id="clock" role="timer">10</span><div id="beat">Geçilecek<b id="rival"></b></div></div>
+<div class="stage"><canvas id="c" aria-hidden="true"></canvas><div class="grid" id="grid"></div><span class="tip l">Üç aynı taşı</span><span class="tip r">yan yana getir</span></div>
 </main>
-<div class="bar"><a class="btn" id="get" href="https://apps.apple.com/app/apple-store/id6829238316?pt=129699736&amp;ct=boost_tr&amp;mt=8"><img src="icon.png" alt="">App Store'dan ücretsiz indir</a>
-<p class="note">iPhone ve iPad için. Android sürümü henüz yok.</p></div>
+<div class="bar"><img src="/indir/icon.png" alt=""><p><b>Trinova</b>Bu 10 saniyelik basit hali. Gerçek oyun çok daha dolu.</p><a class="get store" href="https://apps.apple.com/app/apple-store/id6829238316?pt=129699736&amp;ct=boost_tr&amp;mt=8">İndir</a></div>
+
+<div class="end" id="end" role="dialog" aria-modal="true" aria-labelledby="verdict" hidden>
+<video muted playsinline loop preload="none" poster="/indir/kozmos.webp" src="/indir/kozmos.mp4"></video>
+<div class="panel"><p class="mine" id="mine"></p><h2 id="verdict"></h2><p id="why"></p>
+<a class="btn store" id="main" href="https://apps.apple.com/app/apple-store/id6829238316?pt=129699736&amp;ct=boost_tr&amp;mt=8">Ücretsiz indir</a><button class="btn dare" id="dare">Arkadaşına meydan oku</button><a class="btn quiet store" id="curious" href="https://apps.apple.com/app/apple-store/id6829238316?pt=129699736&amp;ct=boost_tr&amp;mt=8">Yine de merak ediyorsan buradayız, tıkla</a>
+<button class="plain" id="again">Bir daha dene</button>
+<div class="legal"><a href="/privacy.html">Gizlilik</a><a href="/support.html">Destek</a></div></div></div>
+
+<div class="sheet" id="stuck" role="dialog" aria-modal="true" aria-labelledby="stuck_title" hidden><div class="panel">
+<h2 id="stuck_title">App Store açılmadı mı?</h2><p>Bazen Instagram izin vermiyor. Safari&#x27;de açınca olur.</p>
+<a class="btn" id="safari" href="#">Safari&#x27;de aç</a><button class="btn quiet" id="copy">Linki kopyala</button><button class="plain" id="close">Kapat</button></div></div>
 <script>
-const $ = (s) => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-$('#endlogo').append($('.logo').cloneNode(true));
-
-// ---- the deck: one card always becomes the next
-const looks = ['meyve', 'piksel', 'kozmos', 'null'];
-const deck = $('.deck');
-const cards = looks.map((file, i) => {
-	const c = document.createElement('div');
-	c.className = 'card p' + i; c.style.backgroundImage = `url(${file}.webp)`;
-	const v = document.createElement('video');
-	v.muted = true; v.playsInline = true; v.preload = i ? 'none' : 'auto'; v.poster = file + '.webp'; v.src = file + '.mp4';
-	v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
-	c.append(v); deck.append(c);
-	return { c, v };
-});
-let at = 0, timer = 0, seen = true;
-const show = () => {
-	const now = cards[at];
-	cards[(at + 1) % 4].v.preload = 'auto';
-	if (calm) return;
-	now.v.currentTime = 0; now.v.play().catch(() => {});
-	clearTimeout(timer); timer = setTimeout(turn, 2500);
-};
-const turn = () => {
-	if (!seen || document.hidden) { timer = setTimeout(turn, 600); return; }
-	const old = cards[at]; old.c.className = 'card fly';
-	at = (at + 1) % 4;
-	for (let k = 0; k < 3; k++) cards[(at + k) % 4].c.className = 'card p' + k;
-	setTimeout(() => { old.v.pause(); old.c.style.transition = 'none'; old.c.className = 'card p3'; old.c.offsetWidth; old.c.style.transition = ''; }, 620);
-	show();
-};
-show();
-new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen) cards[at].v.pause(); else if (!calm) cards[at].v.play().catch(() => {}); }, { threshold: 0.2 }).observe(deck);
-new IntersectionObserver(([e]) => { if (e.isIntersecting) $('.end').classList.add('in'); }, { threshold: 0.3 }).observe($('.end'));
-
-// ---- the board: the game's real rule, three or more touching tiles merge where you play
-const N = 4, FIRST = 5, START = [3, 2, 2, 1, 3, 0, 4, 4, 5, 1, 1, 0, 2, 0, 3, 2];
-const NAME = ['boş', 'şeker', 'jöle', 'lolipop', 'makaron', 'donut', 'kek', 'pamuk şeker', 'dondurma'];
-const COLORS = ['#19b5f0', '#ffb81c', '#ff3d7f', '#8a5cff', '#2fce7a'];
-const board = $('#board'), say = $('#say');
-let g, next = 1, first = true, busy = false, tries = 0;
-const cells = START.map((_, i) => { const c = document.createElement('button'); c.className = 'cell'; c.onclick = () => play(i); board.append(c); return c; });
-const draw = (i) => { cells[i].innerHTML = g[i] ? `<img src="t${g[i]}.webp" alt="">` : ''; cells[i].setAttribute('aria-label', `Kare ${i + 1}: ${NAME[g[i]]}`); };
-const reset = () => { g = START.slice(); g.forEach((_, i) => draw(i)); next = 1; first = true; cells[FIRST].classList.add('hint'); $('#next').src = 't1.webp'; };
+const TEN = (() => {
+// The ten second board: one file used by the download page (build.py puts it
+// in the page) and by the ad (tools/trailer/src/ten.tsx), so the ad shows
+// exactly the game that people get. The rules are the game's own: three or
+// more touching tiles become one of the next rank, chains, five or more jump a
+// rank, the same score formula. Different here: a clock, and the board always
+// deals pairs, so there is something to merge at any moment.
+// `play` changes the game at once and only writes down what should be seen
+// and when; `draw` paints any moment `t` (seconds) from those notes.
+const N = 5, TOP = 8, SECONDS = 10, WIDE = 1080, HIGH = 1296, CELL = 192, EDGE = 60, HAND = { x: 540, y: 1158 };
+const TINT = ['', '#7fd0ff', '#86efac', '#ffe05a', '#ff9d42', '#ff86bf', '#b48bff', '#7fb0ff', '#ff6b6b'];
 const near = (i) => { const o = []; if (i % N) o.push(i - 1); if (i % N < N - 1) o.push(i + 1); if (i >= N) o.push(i - N); if (i < N * N - N) o.push(i + N); return o; };
-const group = (i) => { const out = [i], q = [i]; while (q.length) for (const j of near(q.pop())) if (g[j] === g[i] && !out.includes(j)) { out.push(j); q.push(j); } return out; };
-const wait = (ms) => new Promise((r) => setTimeout(r, calm ? 60 : ms));
-const middle = (i) => ({ x: cells[i].offsetLeft + cells[i].offsetWidth / 2, y: cells[i].offsetTop + cells[i].offsetHeight / 2 });
-const bump = (i, from, ms = 420) => { if (!calm) cells[i].firstChild.animate([{ transform: `scale(${from})` }, { transform: 'scale(1)' }], { duration: ms, easing: 'cubic-bezier(.2,1.8,.4,1)' }); };
-function burst(i, power) {
-	if (calm) return;
-	const p = middle(i), ring = document.createElement('i'); ring.className = 'fx';
-	ring.style.cssText = `left:${p.x - 30}px;top:${p.y - 30}px;width:60px;height:60px;border-radius:50%;border:6px solid #fff;box-shadow:0 0 24px ${COLORS[power % 5]}`; board.append(ring);
-	ring.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: `scale(${2.4 + power * 0.9})`, opacity: 0 }], { duration: 620, easing: 'cubic-bezier(.1,.8,.3,1)' }).onfinish = () => ring.remove();
-	for (let k = 0; k < 12 + power * 7; k++) {
-		const s = document.createElement('i'), a = Math.random() * 6.283, d = 50 + Math.random() * (60 + power * 38), z = 7 + Math.random() * 9; s.className = 'fx';
-		s.style.cssText = `left:${p.x - z / 2}px;top:${p.y - z / 2}px;width:${z}px;height:${z}px;background:${COLORS[k % 5]};` + ['border-radius:50%', 'border-radius:2px', 'clip-path:polygon(50% 0,100% 100%,0 100%)'][k % 3]; board.append(s);
-		s.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) rotate(${a * 200}deg)`, opacity: 1, offset: 0.6 }, { transform: `translate(${Math.cos(a) * d * 1.15}px,${Math.sin(a) * d * 1.15 + 34}px) rotate(${a * 260}deg) scale(.2)`, opacity: 0 }], { duration: 700 + Math.random() * 350, easing: 'cubic-bezier(.1,.7,.4,1)' }).onfinish = () => s.remove();
-	}
-	board.animate([{ transform: 'none' }, { transform: `translateY(${2 + power * 2}px) scale(${1 + power * 0.012})` }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
-}
-function shout(i, text) {
-	const p = middle(i), t = document.createElement('div'); t.className = 'fx pow'; t.textContent = text;
-	t.style.cssText = `left:${p.x - 60}px;width:120px;text-align:center;top:${p.y - 62}px`; board.append(t);
-	t.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.25)', opacity: 1, offset: 0.25 }, { transform: 'scale(1)', opacity: 1, offset: 0.7 }, { transform: 'translateY(-26px)', opacity: 0 }], { duration: 850, easing: 'ease-out' }).onfinish = () => t.remove();
-}
-async function play(i) {
-	if (busy || g[i]) return;
-	if (first && i !== FIRST) { cells[FIRST].animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], 300); return; }
-	busy = true; cells[FIRST].classList.remove('hint'); g[i] = next; draw(i); bump(i, 0.2, 260); await wait(230);
-	let chain = 0;
-	for (let same = group(i); same.length >= 3 && g[i] < 8; same = group(i)) {
-		const to = middle(i);
-		if (!calm) {
-			for (const j of same) if (j !== i) { const p = middle(j); cells[j].style.zIndex = 5; cells[j].firstChild.animate([{ transform: 'none' }, { transform: `translate(${to.x - p.x}px,${to.y - p.y}px) scale(.55)` }], { duration: 190, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); }
-			await wait(190);
-		}
-		const up = g[i] + 1; same.forEach((j) => { g[j] = 0; cells[j].style.zIndex = ''; draw(j); });
-		g[i] = up; draw(i); chain++; bump(i, 1.7); burst(i, chain); if (chain > 1) shout(i, 'x' + chain); await wait(430);
-	}
-	tries++;
-	say.textContent = chain > 1 ? `${chain} birleşme, tek dokunuş!` : chain ? 'Birleşti!' : 'Aynı üç taşı yan yana getir.';
-	if (first || tries % 5 === 0) { const b = $('#get'); b.classList.remove('go'); b.offsetWidth; b.classList.add('go'); }
-	first = false; next = 1 + Math.floor(Math.random() * 3); $('#next').src = `t${next}.webp`;
-	if (!calm) $('#next').animate([{ transform: 'scale(.3)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,1.8,.4,1)' });
-	if (!g.includes(0)) { say.textContent = 'Tahta doldu. Oyunda devam et.'; await wait(1500); reset(); say.textContent = 'Parlayan kareye dokun.'; }
-	busy = false;
-}
-reset();
+const NEAR = Array.from({ length: N * N }, (_, i) => near(i));
+const group = (g, i) => { const out = [i]; for (let k = 0; k < out.length; k++) for (const j of NEAR[out[k]]) if (g[j] === g[i] && !out.includes(j)) out.push(j); return out; };
+const at = (i) => ({ x: EDGE + CELL * (i % N + 0.5), y: 20 + CELL * (Math.floor(i / N) + 0.5) });
 
-// ---- anonymous count: one row when the page opens, one when the store button is pressed.
-// No cookie, nothing stored on the phone; the id lives only as long as the page.
+// What a tile of `level` on the empty cell `i` would do: [{ same, from, to, points }].
+const steps = (board, i, level, streak) => {
+	const g = board.slice(), out = []; let raised = false; g[i] = level;
+	for (let same = group(g, i); same.length >= 3 && g[i] < TOP; same = group(g, i)) {
+		const from = g[i], jump = !raised && same.length >= 5, wide = jump && same.length >= 7;
+		raised = raised || jump;
+		for (const j of same) g[j] = 0;
+		g[i] = Math.min(TOP, from + 1 + (wide ? 2 : jump ? 1 : 0));
+		out.push({ same, from, to: g[i], points: Math.round(10 * from * from * same.length * (out.length + 1) * (wide ? 3 : jump ? 2 : 1) * (1 + 0.1 * Math.min(streak, 10))) });
+	}
+	return { out, g };
+};
+const roll = (game) => { let s = game.s = (game.s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+// Levels that can be merged right now, with the longest chain each can start.
+const chances = (g) => { const all = {}; for (let i = 0; i < N * N; i++) if (!g[i]) for (const level of new Set(NEAR[i].map((j) => g[j]))) if (level && level < 6) { const n = steps(g, i, level, 0).out.length; if (n) all[level] = Math.max(all[level] || 0, n); } return all; };
+// Deals pairs until at least three different tiles have somewhere to go.
+const deal = (game, t) => {
+	const g = game.g;
+	for (let round = 0; round < 6; round++) {
+		const now = chances(g), kinds = Object.keys(now).length, free = g.filter((v) => !v).length;
+		if (free < 7 || (kinds >= 3 && free < 13)) break;
+		let best = null;
+		for (let k = 0; k < 26; k++) {
+			const c = Math.floor(roll(game) * N * N), r = roll(game), level = r < 0.42 ? 1 : r < 0.74 ? 2 : r < 0.93 ? 3 : 4;
+			if (g[c]) continue;
+			const open = NEAR[c].filter((j) => !g[j]); if (open.length < 2) continue;
+			const a = open[Math.floor(roll(game) * open.length)], rest = open.filter((j) => j !== a), b = rest[Math.floor(roll(game) * rest.length)];
+			const next = g.slice(); next[a] = level; next[b] = level;
+			if (group(next, a).length > 2 || group(next, b).length > 2) continue;
+			const after = chances(next), worth = Object.keys(after).length * 1.3 + 2.2 * Math.min(4, Math.max(0, ...Object.values(after))) + (now[level] ? 0 : 1.5) + roll(game) * 2.5;
+			if (!best || worth > best.worth) best = { worth, a, b, level };
+		}
+		if (!best) break;
+		for (const i of [best.a, best.b]) { g[i] = best.level; game.tiles.push(game.on[i] = { level: best.level, cell: i, born: t + round * 0.05, how: 'deal', die: Infinity }); }
+	}
+	const now = chances(g), kinds = Object.keys(now).map(Number), fresh = kinds.filter((k) => k !== game.hand), pool = fresh.length ? fresh : kinds;
+	game.hand = pool.length ? pool[Math.floor(roll(game) * pool.length)] : 1 + Math.floor(roll(game) * 2);
+};
+const create = (seed) => {
+	const game = { s: seed * 7919, g: Array(N * N).fill(0), on: {}, tiles: [], fx: [], hands: [], gains: [], score: 0, streak: 0, moves: 0, hand: 0 };
+	deal(game, 0); game.tiles.forEach((tile) => { const p = at(tile.cell); tile.born = 0.05 + Math.hypot(p.x - 540, p.y - 500) / 2600; });
+	game.hands.push({ t: 0, level: game.hand });
+	return game;
+};
+const FLY = 0.1, BEAT = 0.15;
+// Puts the tile in hand on cell `i` at time `t`; false when it is taken.
+const play = (game, i, t) => {
+	if (game.g[i]) return false;
+	const { out, g } = steps(game.g, i, game.hand, game.streak);
+	let tile = { level: game.hand, cell: i, born: t, how: 'hand', die: Infinity }, end = t;
+	game.tiles.push(tile); game.on[i] = tile;
+	out.forEach((step, k) => {
+		const from = t + 0.12 + k * BEAT, hit = from + FLY;
+		for (const j of step.same) { const one = game.on[j]; one.die = hit; if (j !== i) { one.to = i; one.go = Math.max(from, one.born); } delete game.on[j]; }
+		tile = { level: step.to, cell: i, born: hit, how: 'merge', die: Infinity, k }; game.tiles.push(tile); game.on[i] = tile;
+		game.fx.push({ t: hit, cell: i, level: step.to, k, size: step.same.length, points: step.points });
+		game.gains.push({ t: hit, points: step.points }); game.score += step.points; end = hit;
+	});
+	game.g = g; game.streak = out.length ? game.streak + 1 : 0; game.moves++; game.last = out.length;
+	deal(game, end + 0.06); game.hands.push({ t, level: game.hand });
+	return true;
+};
+// The cell where the tile in hand does the least (first = the opening tap) or the most.
+const spot = (game, most) => { let best = -1, worth = most ? 0 : Infinity; game.g.forEach((v, i) => { if (v) return; const p = steps(game.g, i, game.hand, 0).out.reduce((a, s) => a + s.points, 0) - (most ? 0 : Math.hypot(at(i).x - 540, at(i).y - 500) / -1e3); if (p >= 1 && (most ? p > worth : p < worth)) { worth = p; best = i; } }); return best; };
+
+// ---- painting
+const c01 = (x) => Math.max(0, Math.min(1, x)), out3 = (x) => 1 - Math.pow(1 - c01(x), 3), io2 = (x) => { x = c01(x); return x * x * (3 - 2 * x); };
+const bounce = (x) => (x <= 0 ? 0 : x > 6 ? 1 : 1 - Math.exp(-5.2 * x) * Math.cos(9.5 * x));
+const noise = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const lights = {};
+const light = (color) => { if (lights[color]) return lights[color]; const e = document.createElement('canvas'); e.width = e.height = 128; const g = e.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, color); q.addColorStop(0.35, color + '66'); q.addColorStop(1, color + '00'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return lights[color] = e; };
+const glow = (g, x, y, r, color, a) => { if (a <= 0.004 || r <= 0) return; g.globalAlpha = Math.min(1, a); g.drawImage(light(color), x - r, y - r, 2 * r, 2 * r); g.globalAlpha = 1; };
+const box = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+const shown = (game, t) => game.gains.reduce((a, e) => a + (t > e.t ? e.points * out3((t - e.t) / 0.32) : 0), 0);
+const handAt = (game, t) => { let k = game.hands.length - 1; while (k > 0 && game.hands[k].t > t) k--; return game.hands[k]; };
+// o: pics (one image a level), left (0..1 of the clock), hint (cell), calm,
+// text(points, k) -> label, open (0..1, the board unfolding from its middle).
+const draw = (g, game, t, o) => {
+	const hand = handAt(game, t), since = t - hand.t, open = o.open === undefined ? 1 : o.open, live = game.fx.filter((e) => t >= e.t && t - e.t < 1.1);
+	// the light behind the board takes the colour of the last merge
+	g.globalCompositeOperation = 'lighter';
+	for (const e of live) { const p = at(e.cell), a = t - e.t; glow(g, p.x, p.y, 420 + e.k * 130 + 500 * out3(a), TINT[e.level], (0.3 + 0.1 * e.k) * Math.exp(-3.4 * a)); }
+	g.globalCompositeOperation = 'source-over';
+	// board
+	const mid = { x: 540, y: 500 };
+	if (open > 0.4) { box(g, 42, 2, 996, 996, 62); g.fillStyle = 'rgba(150,120,255,0.09)'; g.globalAlpha = c01((open - 0.4) / 0.6); g.fill(); g.globalAlpha = 1; }
+	for (let i = 0; i < N * N; i++) {
+		const p = at(i), far = Math.hypot(p.x - mid.x, p.y - mid.y) / 560, k = bounce((open * 1.6 - far * 0.6) * 1.1); if (k <= 0.01) continue;
+		const w = 172 * k; box(g, p.x - w / 2, p.y - w / 2, w, w, 40 * k); const q = g.createLinearGradient(0, p.y - w / 2, 0, p.y + w / 2); q.addColorStop(0, 'rgba(8,3,26,0.42)'); q.addColorStop(1, 'rgba(190,170,255,0.09)'); g.fillStyle = q; g.fill(); g.strokeStyle = 'rgba(255,255,255,0.08)'; g.lineWidth = 2; g.stroke();
+	}
+	// the clock is the frame: it runs out clockwise from the top
+	if (open > 0.4) {
+		const x = 42, y = 2, w = 996, h = 996, r = 62, len = 2 * (w + h) - 8 * r + 2 * Math.PI * r, frame = () => { g.beginPath(); g.moveTo(x + w / 2, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.lineTo(x + w / 2, y); };
+		const show = c01((open - 0.4) / 0.6), hot = o.left < 0.3 ? 0.5 + 0.5 * Math.cos(o.left * SECONDS * Math.PI * 2) : 0;
+		frame(); g.strokeStyle = 'rgba(255,255,255,0.09)'; g.lineWidth = 5; g.globalAlpha = show; g.stroke();
+		if (o.left > 0) {
+			const q = g.createLinearGradient(0, 0, 1080, 1000); if (o.left < 0.3) { q.addColorStop(0, '#ff5d8f'); q.addColorStop(1, '#ffb13d'); } else { q.addColorStop(0, '#19b5f0'); q.addColorStop(0.5, '#ffd25a'); q.addColorStop(1, '#ff3d7f'); }
+			g.strokeStyle = q; g.lineCap = 'round'; g.setLineDash([len * o.left * show, len]); g.lineDashOffset = -len * (1 - o.left);
+			frame(); g.globalAlpha = 0.2 + 0.25 * hot; g.lineWidth = 24; g.stroke(); frame(); g.globalAlpha = 1; g.lineWidth = 7 + 3 * hot; g.stroke(); g.setLineDash([]);
+		}
+		g.globalAlpha = 1;
+	}
+	if (o.hint >= 0) { const p = at(o.hint), k = 0.5 + 0.5 * Math.sin(t * 5.2); g.globalCompositeOperation = 'lighter'; glow(g, p.x, p.y, 150 + 40 * k, TINT[hand.level], 0.5); g.globalCompositeOperation = 'source-over'; const w = 172 + 10 * k; box(g, p.x - w / 2, p.y - w / 2, w, w, 42); g.strokeStyle = '#fff'; g.lineWidth = 6; g.globalAlpha = 0.6 + 0.4 * k; g.stroke(); g.globalAlpha = 1; }
+	// tiles; a merge pushes its neighbours away for a moment
+	const tile = (level, x, y, size, a = 1, sx = 1, sy = 1, turn = 0) => { const pic = o.pics[level]; if (!pic || size <= 0 || a <= 0) return; g.save(); g.translate(x, y); if (turn) g.rotate(turn); g.scale(sx, sy); g.globalAlpha = a; g.drawImage(pic, -size / 2, -size / 2, size, size); g.restore(); };
+	const SIZE = 322;
+	for (const one of game.tiles) {
+		if (t < one.born || t >= one.die) continue;
+		const age = t - one.born; let { x, y } = at(one.cell), size = SIZE, sx = 1, sy = 1, a = 1, turn = 0;
+		if (one.how === 'deal') { size *= bounce(age * 3.4); }
+		else if (one.how === 'hand') { const q = c01(age / 0.13), k = q * (2 - q); x = HAND.x + (x - HAND.x) * k; y = HAND.y + (y - HAND.y) * k; size *= 1.09 - 0.09 * k; }
+		else { const k = bounce(age * 2.6 + 0.12); size *= 0.72 + 0.28 * k + 0.32 * Math.exp(-9 * age); const w = Math.exp(-8 * age) * Math.sin(age * 34) * 0.16; sx = 1 + w; sy = 1 - w; turn = Math.exp(-7 * age) * Math.sin(age * 26) * 0.12; }
+		if (one.to !== undefined && t > one.go) { const k = Math.pow(c01((t - one.go) / Math.max(0.03, one.die - one.go)), 2), p = at(one.to); x += (p.x - x) * k; y += (p.y - y) * k; size *= 1 - 0.35 * k; }
+		else if (!o.calm) for (const e of live) { if (e.cell === one.cell) continue; const p = at(e.cell), d = Math.hypot(x - p.x, y - p.y), q = t - e.t - d / 5200; if (q > 0 && q < 0.5) { const push = (20 + 9 * e.k) * Math.exp(-d / 330) * Math.sin(q * 15) * Math.exp(-7 * q) * 2; x += (x - p.x) / d * push; y += (y - p.y) / d * push; } }
+		if (one.level === hand.level && one.die === Infinity && o.left > 0) { const k = 0.5 + 0.5 * Math.sin(t * 6.5); g.globalCompositeOperation = 'lighter'; glow(g, x, y, 128, TINT[one.level], 0.2 + 0.2 * k); g.globalCompositeOperation = 'source-over'; size *= 1 + 0.045 * k; }
+		g.globalAlpha = 0.24; g.fillStyle = '#06021a'; g.beginPath(); g.ellipse(x, y + size * 0.205, size * 0.17, size * 0.045, 0, 0, 7); g.fill(); g.globalAlpha = 1;
+		tile(one.level, x, y, size, a, sx, sy, turn);
+	}
+	// merges: a flash, rings, shards, the points
+	for (const e of live) {
+		const p = at(e.cell), a = t - e.t, big = 1 + 0.28 * e.k + 0.1 * (e.size - 3);
+		g.globalCompositeOperation = 'lighter'; glow(g, p.x, p.y, 190 * big, '#ffffff', Math.exp(-13 * a)); glow(g, p.x, p.y, 300 * big, TINT[e.level], 0.8 * Math.exp(-6 * a));
+		if (!o.calm) {
+			for (let n = 0; n < 2; n++) { const q = c01((a - n * 0.06) / 0.5); if (q > 0 && q < 1) { g.beginPath(); g.arc(p.x, p.y, (60 + 250 * out3(q)) * big, 0, 7); g.strokeStyle = n ? TINT[e.level] : '#ffffff'; g.globalAlpha = (1 - q) * (1 - q); g.lineWidth = 16 * (1 - q) * big + 1; g.stroke(); } }
+			g.globalCompositeOperation = 'source-over';
+			for (let n = 0, all = 14 + 9 * e.k; n < all; n++) {
+				const id = n + e.cell * 31 + Math.round(e.t * 977), life = 0.45 + 0.5 * noise(id + 0.3), q = a / life; if (q >= 1) continue;
+				const turn = noise(id) * 6.283, d = (110 + 330 * noise(id + 0.7)) * big * (1 - Math.exp(-4.5 * a)), x = p.x + Math.cos(turn) * d, y = p.y + Math.sin(turn) * d + 520 * a * a, z = (7 + 13 * noise(id + 0.5)) * (1 - q);
+				g.globalAlpha = 1 - q * q; g.fillStyle = n % 4 ? TINT[n % 3 ? e.level : Math.max(1, e.level - 1)] : '#ffffff'; g.save(); g.translate(x, y); g.rotate(turn + a * 9); g.beginPath();
+				if (n % 3 === 0) g.arc(0, 0, z * 0.7, 0, 7); else if (n % 3 === 1) g.rect(-z * 0.7, -z * 0.7, z * 1.4, z * 1.4); else { g.moveTo(0, -z); g.lineTo(z, z * 0.8); g.lineTo(-z, z * 0.8); }
+				g.fill(); g.restore();
+			}
+		}
+		g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+	}
+	for (const e of live) {
+		if (game.fx.some((n) => n.cell === e.cell && n.t > e.t && n.t <= t)) continue;
+		const p = at(e.cell), a = t - e.t, k = bounce(a * 3.2), label = o.text(e.points, e.k), size = 74 + 16 * Math.min(3, e.k), wide = o.width ? 200 : 200;
+		g.save(); g.translate(Math.min(1080 - wide, Math.max(wide, p.x)), Math.max(74, p.y - 122 - 46 * out3(a / 0.9))); g.scale(k, k); g.globalAlpha = 1 - io2((a - 0.62) / 0.4); g.font = `900 ${size}px ${o.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 16; g.strokeStyle = 'rgba(14,8,34,0.85)'; g.strokeText(label, 0, 0); g.fillStyle = e.k ? '#ffe27a' : '#ffffff'; g.fillText(label, 0, 0); g.restore();
+	}
+	g.globalAlpha = 1;
+	// the tile in hand
+	if (open >= 1 || o.hand) {
+		const k = (o.hand === undefined ? 1 : o.hand) * bounce(0.2 + since * 3.6), beat = 0.5 + 0.5 * Math.sin(t * 6.5);
+		g.globalCompositeOperation = 'lighter'; glow(g, HAND.x, HAND.y, 170 + 14 * beat, TINT[hand.level], 0.42 * k); g.globalCompositeOperation = 'source-over';
+		box(g, HAND.x - 98 * k, HAND.y - 98 * k, 196 * k, 196 * k, 52 * k); g.fillStyle = 'rgba(255,255,255,0.07)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,0.3)'; g.lineWidth = 3; g.stroke();
+		tile(hand.level, HAND.x, HAND.y - 4 * beat, 350 * k);
+	}
+};
+return { SECONDS, WIDE, HIGH, CELL, EDGE, N, TINT, HAND, at, create, play, spot, steps, chances, draw, shown, handAt };
+})();
+</script>
+<script>
+const T = {"ask": "<b>10 saniye.</b> Senden tüm istediğimiz bu.", "sub": "Senden önce deneyeni geçersen oyunu indirme!", "sub_friend": "Arkadaşın {n} yaptı. Geçersen oyunu indirme!", "sub_self": "Kendi skorunu geçersen oyunu indirme!", "sub_first": "Parlayan kareye dokun, süre başlasın.", "mine": "Senin skorun {n}", "won": "Geçtin!", "won_why": "Söz sözdür: oyunu indirmek zorunda değilsin.", "lost": "Bize bir şans ver.", "lost_why": "Geçmene {n} puan kaldı. Gerçek oyunda süre yok, ama çok daha fazlası var.", "even_why": "Berabere kaldınız. Gerçek oyunda süre yok, ama çok daha fazlası var.", "first": "Bu daha basit hali.", "first_why": "Gerçek oyunda süre yok, ama çok daha fazlası var.", "android": "Android sürümü henüz yok, burada oynayabilirsin.", "dare_text": "Trinova'da 10 saniyede {n} puan yaptım. Geçebilir misin?", "copied": "Kopyalandı", "names": ["boş", "daire", "üçgen", "kare", "beşgen", "altıgen", "yıldız", "halka", "güneş"], "locale": "tr-TR", "page": "indir"};
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const num = (n) => Math.round(n).toLocaleString(T.locale), fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+
+// ---- anonymous count: one row for each step a visit reaches. No cookie and
+// nothing stored on the phone; the id lives only as long as the page.
 // The address is filled in when publishing (services/analytics_endpoint.txt).
-const COUNT = 'https://script.google.com/macros/s/AKfycbxlHv2yPkZbtTms8-upX3flTafjxjQ107fjCYBXSlDg2I4cRp8ZidkMBbezkHkBjpRx/exec', visit = Math.random().toString(36).slice(2, 12), ua = navigator.userAgent;
-const device = (/iPhone|iPad/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : 'other') + (/Instagram/.test(ua) ? '-instagram' : '');
-const count = (mode) => {
-	if (!COUNT.startsWith('http')) return;
-	const row = JSON.stringify({ id: `${visit}-${mode}`, player: visit, day: new Date().toLocaleDateString('sv'), mode, platform: device, version: 'indir' });
+const COUNT = 'https://script.google.com/macros/s/AKfycbxlHv2yPkZbtTms8-upX3flTafjxjQ107fjCYBXSlDg2I4cRp8ZidkMBbezkHkBjpRx/exec', visit = 'w' + Math.random().toString(36).slice(2, 12), ua = navigator.userAgent, sent = {};
+const ios = /iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+const device = (ios ? 'ios' : android ? 'android' : 'other') + (/Instagram/.test(ua) ? '-instagram' : '');
+const count = (mode, score = '', result = '') => {
+	if (sent[mode] || !COUNT.startsWith('http')) return;
+	sent[mode] = 1;
+	const row = JSON.stringify({ id: `${visit}-${mode}`, player: visit, day: new Date().toLocaleDateString('sv'), mode, score, result, platform: device, version: T.page });
 	try { if (!(navigator.sendBeacon && navigator.sendBeacon(COUNT, row))) fetch(COUNT, { method: 'POST', mode: 'no-cors', keepalive: true, body: row }).catch(() => {}); } catch (e) {}
 };
-let pressed = false;
-count('site_open');
-$('#get').addEventListener('click', () => { if (!pressed) { pressed = true; count('site_click'); } });
+
+// ---- the round. The score to beat: a friend's link carries the friend's; from
+// an ad it is the last person's on this same board, asked from the table when
+// the page opens. BEFORE (build.py) stands in while the answer is on its way:
+// a real person's score too, 0 = nobody yet, then the page only asks for one.
+const SEED = 396;
+let BEFORE = 0;
+const friend = Math.min(999999, Math.max(0, parseInt(new URLSearchParams(location.search).get('r'), 10) || 0));
+let rival = friend || BEFORE;
+const canvas = $('#c'), g = canvas.getContext('2d'), pics = [], stage = $('.stage'), clock = $('#clock');
+for (let i = 1; i <= 8; i++) { pics[i] = new Image(); pics[i].src = `/indir/k${i}.webp`; }
+let game, start, born, over, wake;
+const now = () => performance.now() / 1000;
+const fresh = () => { game = TEN.create(SEED); start = 0; over = false; born = now(); wake = TEN.spot(game, false); document.body.classList.remove('on'); clock.className = ''; $$('.tip').forEach((e) => e.style.opacity = 1); names(); };
+const names = () => cells.forEach((b, i) => b.setAttribute('aria-label', `${i + 1}: ${T.names[game.g[i]]}`));
+const cells = Array.from({ length: 25 }, (_, i) => { const b = document.createElement('button'); b.addEventListener('pointerdown', (e) => { e.preventDefault(); tap(i); }); b.addEventListener('click', (e) => { if (!e.detail) tap(i); }); $('#grid').append(b); return b; });
+function tap(i) {
+	const t = now() - born; if (over || t < 0.25 || (start && t >= start + TEN.SECONDS)) return;
+	const seen = game.fx.length;
+	if (!TEN.play(game, i, t)) return;
+	if (!start) { start = t; document.body.classList.add('on'); $$('.tip').forEach((e) => e.style.opacity = 0); count('site_play'); }
+	sound(t, game.fx.slice(seen)); names();
+}
+// Soft bells, one step higher for each link of a chain. Only after a tap.
+let audio, quiet = calm;
+const NOTE = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22];
+function sound(t, hits) {
+	if (quiet) return;
+	try {
+		audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume();
+		const ring = (at, freq, loud, long) => { for (const [k, v] of [[1, 1], [2, 0.32], [3.01, 0.12]]) { const o = audio.createOscillator(), a = audio.createGain(); o.frequency.value = freq * k; a.gain.setValueAtTime(0, at); a.gain.linearRampToValueAtTime(loud * v, at + 0.006); a.gain.exponentialRampToValueAtTime(0.0001, at + long / k); o.connect(a).connect(audio.destination); o.start(at); o.stop(at + long); } };
+		ring(audio.currentTime, 170, 0.05, 0.12);
+		hits.forEach((e) => ring(audio.currentTime + e.t - t, 392 * Math.pow(2, NOTE[Math.min(9, Math.min(4, game.streak) + e.k * 2)] / 12), 0.1 + 0.03 * e.k, 0.7));
+	} catch (e) { quiet = true; }
+}
+const text = (points, k) => (k ? `${k + 1}x  ` : '') + '+' + num(points);
+let wide = 0, last = '';
+const put = (e, v) => { if (e.textContent !== v) e.textContent = v; };
+function frame() {
+	requestAnimationFrame(frame);
+	if (over) return;
+	const t = now() - born, ratio = Math.min(3, devicePixelRatio || 1), w = Math.round(stage.clientWidth * ratio * 1.2);
+	if (w !== wide) { wide = canvas.width = w; canvas.height = Math.round(w * 1512 / 1296); }
+	const passed = start ? t - start : 0, left = Math.max(0, 1 - passed / TEN.SECONDS), points = TEN.shown(game, t);
+	g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); g.setTransform(w / 1296, 0, 0, w / 1296, w / 12, w / 12);
+	TEN.draw(g, game, t, { pics, left, hint: start ? -1 : wake, calm, text, font: 'ui-rounded, -apple-system, sans-serif', open: calm ? 1 : Math.min(1, t / 0.45) });
+	put($('#score'), num(points)); put(clock, start ? (left * TEN.SECONDS).toFixed(1).replace('.', T.locale === 'tr-TR' ? ',' : '.') : '10'); clock.classList.toggle('hot', start && left < 0.3);
+	if (rival) $('#race i').style.transform = `scaleX(${Math.min(1, points / rival)})`;
+	if (start && passed > TEN.SECONDS + 0.75 && t > (game.fx.length ? game.fx[game.fx.length - 1].t : 0) + 0.55) finish();
+}
+function finish() {
+	over = true; const score = game.score, won = rival && score > rival;
+	count('site_end', score, rival ? (won ? 'won' : 'lost') : '');
+	put($('#mine'), fill(T.mine, { n: num(score) }));
+	put($('#verdict'), won ? T.won : rival ? T.lost : T.first);
+	put($('#why'), won ? T.won_why : android ? T.android : fill(rival ? (score === rival ? T.even_why : T.lost_why) : T.first_why, { n: num(rival - score) }));
+	$('#main').hidden = android || won; $('#dare').hidden = !won && !android && !!rival; $('#dare').classList.toggle('quiet', !won && !android); $('#curious').hidden = !won || android;
+	$('#end').hidden = false; const v = $('#end video'); v.muted = true; if (!calm) v.play().catch(() => {});
+	$('#verdict').tabIndex = -1; $('#verdict').focus({ preventScroll: true });
+}
+// With nobody to beat yet, a second round is against your own first one.
+$('#again').onclick = () => { if (!friend && !BEFORE) { rival = Math.max(rival, game.score); greet(); } $('#end').hidden = true; $('#end video').pause(); fresh(); };
+let back = null;
+const open = (id) => { back = document.activeElement; $(id).hidden = false; $(id).querySelector('a,button').focus({ preventScroll: true }); };
+const shut = (id) => { $(id).hidden = true; if (back) back.focus({ preventScroll: true }); };
+$('#close').onclick = () => shut('#stuck');
+$('#stuck').addEventListener('keydown', (e) => { if (e.key === 'Escape') shut('#stuck'); });
+
+// ---- a dare: the score as text, with a link to the same board
+const clip = async (text) => {
+	try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+	const a = document.createElement('textarea'); a.value = text; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(a); a.select(); a.setSelectionRange(0, text.length);
+	let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok;
+};
+const told = (b, text) => { const was = b.dataset.was || (b.dataset.was = b.textContent); b.textContent = text; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = was; }, 2200); };
+$('#dare').onclick = async () => {
+	count('site_share', game.score);
+	const link = `https://trinovagame.github.io/${T.page}/?r=${game.score}`, message = fill(T.dare_text, { n: num(game.score) }) + '\n' + link;
+	if (navigator.share) { try { await navigator.share({ text: message }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+	told($('#dare'), await clip(message) ? T.copied : link);
+};
+
+// ---- the store. Instagram's own browser sometimes swallows App Store links:
+// when the page is still in front after a press, offer a way around.
+const STORE = 'https://apps.apple.com/app/apple-store/id6829238316?pt=129699736&ct=boost_tr&mt=8';
+$$('.store').forEach((a) => a.addEventListener('click', () => {
+	count('site_click');
+	if (!ios) return;
+	let left = false; const gone = () => { left = true; };
+	addEventListener('pagehide', gone, { once: true }); addEventListener('blur', gone, { once: true }); document.addEventListener('visibilitychange', gone, { once: true });
+	setTimeout(() => { if (!left && !document.hidden) { open('#stuck'); } }, 2500);
+}));
+$('#safari').href = 'x-safari-' + STORE;
+$('#copy').onclick = async (e) => told(e.target, await clip(STORE) ? T.copied : STORE);
+if (android) { $('.bar .store').hidden = true; }
+
+function greet() {
+	$('#ask').innerHTML = `${T.ask}<small>${friend ? fill(T.sub_friend, { n: num(friend) }) : BEFORE ? T.sub : rival ? T.sub_self : T.sub_first}</small>`;
+	put($('#rival'), num(rival)); $('#race').classList.toggle('live', !!rival); $('#beat').style.visibility = rival ? '' : 'hidden';
+}
+greet(); fresh(); frame();
+if (!friend && COUNT.startsWith('http')) fetch(COUNT + '?action=last').then((r) => r.json()).then((r) => { if (r.score > 0 && !start && !over) { BEFORE = rival = Math.round(r.score); greet(); } }).catch(() => {}); count('site_open'); if (friend) count('site_friend');
 </script>
 </body>
 </html>
