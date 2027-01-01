@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Du wirst herausgefordert</title>
+<meta name="description" content="Schaffst du mehr Punkte in Trinova? Ein kostenloses Merge-Puzzle.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e0822">
+<meta name="apple-itunes-app" content="app-id=6829238316">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trinova">
+<meta property="og:url" content="https://trinovagame.github.io/duel/de/">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Du wirst herausgefordert">
+<meta property="og:description" content="Schaffst du mehr Punkte in Trinova? Ein kostenloses Merge-Puzzle.">
+<meta property="og:image" content="https://trinovagame.github.io/og/duel-de.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trinova: Merge Puzzle">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Du wirst herausgefordert">
+<meta name="twitter:description" content="Schaffst du mehr Punkte in Trinova? Ein kostenloses Merge-Puzzle.">
+<meta name="twitter:image" content="https://trinovagame.github.io/og/duel-de.jpg">
+<link rel="icon" href="/indir/icon.png">
+<script>
+// The challenge in the address. Every part is checked; whatever chat apps add
+// (fbclid, igsh...) stays behind. The app reads the same words
+// (services/duel_link.gd): m mode, s score, b final board, d day, r inviter,
+// c the code that plays the same tiles.
+const asked = new URLSearchParams(location.search), part = (k, form) => { const v = asked.get(k) || ''; return form.test(v) ? v : ''; };
+const link = { m: part('m', /^[scdk]$/), s: part('s', /^[1-9]\d{0,8}$/), b: part('b', /^(?!0+$)([0-9a-z]{16}|[0-9a-z]{25})$/), d: part('d', /^[1-9]\d{0,4}$/), r: part('r', /^[0-9a-fA-F]{8}$/), c: part('c', /^[\w-]{8,16000}$/) };
+const query = Object.keys(link).filter((k) => link[k]).map((k) => `${k}=${link[k]}`).join('&'), address = 'https://trinovagame.github.io/duel/?' + query;
+if (!query) location.replace('/');
+// Safari's own bar at the top opens the app with the challenge in hand.
+else document.querySelector('[name=apple-itunes-app]').content += ', app-argument=' + address;
+</script>
+<style>
+:root{--soft:#b9b1d6;--gold:#ffd25a;--out:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.5,.5,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#0e0822;-webkit-text-size-adjust:100%}
+body{margin:0;color:#fff;font:500 16px/1.35 ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(75% 48% at 50% 46%,#3b2283 0,transparent 100%),radial-gradient(62% 27% at 0 73%,#123b6b 0,transparent 100%),radial-gradient(60% 30% at 100% 0,#5b1a55 0,transparent 100%)}
+button{font:inherit;color:inherit;cursor:pointer}
+p,h1,h2,h3,ol,ul,figure{margin:0;padding:0}
+img,video,svg{display:block}
+[hidden]{display:none!important}
+.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:58px;padding:7px 14px;border:0;border-radius:21px;background:linear-gradient(180deg,#ffdf7e,#ffbf34);color:#2a1500;font-weight:800;font-size:19px;line-height:1.15;letter-spacing:-.01em;text-align:center;text-decoration:none;box-shadow:0 10px 34px rgba(255,184,40,.34);transition:transform .15s}
+.btn small{font-size:12.5px;font-weight:700;letter-spacing:0;opacity:.72}
+.btn:active{transform:scale(.96)}
+.btn.quiet{min-height:50px;background:rgba(255,255,255,.11);color:#fff;font-size:16.5px;box-shadow:none}
+.plain{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border:0;background:none;color:var(--soft);font-weight:700;font-size:15px;text-decoration:none}
+.sheet{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;background:rgba(6,3,18,.66);animation:in .3s var(--out)}
+@keyframes in{from{opacity:0}}
+.sheet .panel{width:100%;max-width:440px;padding:24px 20px calc(12px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;background:#1d1240;animation:up .5s var(--out)}
+@keyframes up{from{transform:translateY(60px)}}
+.sheet h2{font-size:25px;line-height:1.1;font-weight:900;letter-spacing:-.03em;text-wrap:balance}
+.sheet p{margin:8px auto 14px;max-width:340px;color:#d3cce9;text-wrap:balance}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (min-width:700px){.sheet{justify-content:center}.sheet .panel{border-radius:30px;padding-bottom:18px}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+body{overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+main{min-height:100svh;display:flex;flex-direction:column;align-items:center;gap:9px;max-width:440px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(6px + env(safe-area-inset-bottom));text-align:center}
+.who{width:100%}
+.tag{display:inline-block;margin:0 0 5px;padding:3px 11px;border-radius:20px;background:rgba(255,255,255,.1);color:#e7e1fb;font-size:13px;font-weight:700}
+.kick{font-size:clamp(16px,4.6vw,19px);line-height:1.2;font-weight:700;color:#d8d1ee;text-wrap:balance}
+.num{font-size:clamp(50px,16.5vw,74px);line-height:.98;font-weight:900;letter-spacing:-.05em;color:var(--gold);font-variant-numeric:tabular-nums;text-shadow:0 6px 34px rgba(255,190,60,.35)}
+.num.long{font-size:clamp(40px,12.6vw,58px)}
+h1{font-size:clamp(25px,7.4vw,33px);line-height:1.06;font-weight:900;letter-spacing:-.035em;text-wrap:balance}
+.plainly h1{font-size:clamp(30px,9vw,40px)}
+.plainly .kick{margin-top:5px;color:var(--gold)}
+.room{flex:1 1 0;min-height:188px;width:100%;display:grid;place-items:center;container-type:size}
+.board{position:relative;width:min(86vw,calc(100svh - 348px),408px);min-width:188px;aspect-ratio:1;border-radius:5%;box-shadow:0 0 44px rgba(122,98,255,.34),0 18px 40px rgba(4,2,16,.5)}
+@supports (width:1cqw){.board{width:min(100cqw,100cqh,408px)}}
+.board svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cells{position:absolute;inset:3.9%;display:grid;grid-template:repeat(var(--n),1fr)/repeat(var(--n),1fr);gap:1.9%}
+.cells i{position:relative;display:block;border-radius:11%;background:linear-gradient(140deg,rgba(126,122,206,.3),rgba(66,60,122,.3));box-shadow:inset 0 0 0 1px rgba(160,150,240,.16)}
+.cells img{position:absolute;left:-46%;top:-46%;width:192%;height:192%;max-width:none;animation:land .5s var(--spring) backwards;animation-delay:calc(var(--i)*20ms + 80ms)}
+@keyframes land{from{opacity:0;transform:scale(.2)}45%{opacity:1}}
+.cells b{position:absolute;right:3%;bottom:3%;display:grid;place-content:center;width:clamp(13px,27%,19px);aspect-ratio:1;border-radius:50%;background:rgba(0,0,0,.62);font-size:clamp(8.5px,2.5vw,11px);line-height:1;font-weight:700;font-style:normal;letter-spacing:-.03em}
+.cells .top img{animation:land .5s var(--spring) backwards,beat 2.4s 1.2s ease-in-out infinite;animation-delay:calc(var(--i)*20ms + 80ms),1.2s}
+@keyframes beat{50%{transform:scale(1.1)}}
+.film{position:absolute;inset:.9%;border-radius:4%;overflow:hidden;background:#0d0a22}
+.film video{width:100%;height:100%;object-fit:cover;object-position:50% 43.3%;transform:scale(1.09)}
+.fair{font-size:14.5px;line-height:1.25;font-weight:600;color:var(--soft);text-wrap:balance}
+.acts{width:100%;display:grid;gap:8px;justify-items:center}
+.acts .plain{min-height:40px}
+.acts .note{max-width:330px;font-size:13.5px;line-height:1.25;color:var(--soft);text-wrap:balance}
+.plain i{font-style:normal;font-weight:600;opacity:.75;margin-left:.4em}
+.steps{list-style:none;display:grid;gap:9px;margin:17px 0 18px;text-align:left}
+.steps li{display:flex;align-items:center;gap:12px;padding:10px 13px;border-radius:17px;background:rgba(255,255,255,.07);font-size:16.5px;line-height:1.22;font-weight:700}
+.steps b{flex:none;display:grid;place-content:center;width:29px;height:29px;border-radius:50%;background:var(--gold);color:#2a1500;font-size:15px;font-weight:900}
+.done{display:flex;align-items:center;justify-content:center;gap:9px;font-size:clamp(20px,5.9vw,25px)}
+.done svg{width:27px;height:27px;flex:none}
+.stuck{margin:0 0 14px;padding:12px 14px;border-radius:17px;background:rgba(255,125,159,.13)}
+.stuck b{display:block}.stuck span{display:block;margin-top:2px;color:#d3cce9;font-size:14.5px}
+.legal{margin-top:-5px;font-size:12px;line-height:1}.legal a{color:#8f86b3;padding:8px 9px;display:inline-block;text-decoration:none}
+@media (max-width:599px){main{overflow:hidden}} /* a big tile's light may reach past the screen's edge */
+@media (max-width:599px) and (min-height:780px){
+main{gap:13px;padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.kick{font-size:clamp(18px,5.2vw,23px)}.num{font-size:clamp(60px,20.5vw,90px)}.num.long{font-size:clamp(50px,15.6vw,70px)}h1{font-size:clamp(29px,8.8vw,39px)}.plainly h1{font-size:clamp(34px,10.4vw,46px)}.fair{font-size:16px}}
+@media (min-width:600px) and (max-width:819px) and (min-height:700px){
+body{display:grid;place-items:center;min-height:100svh}
+main{width:100%;max-width:532px;min-height:0;height:min(100svh,950px);gap:14px}
+.board{width:min(100cqw,100cqh,500px)}.cells b{font-size:13px;width:23px}
+.tag{font-size:15px}.kick{font-size:23px}.num{font-size:98px}.num.long{font-size:80px}h1{font-size:42px}.plainly h1{font-size:50px}.fair{font-size:17px}.acts{max-width:440px}}
+@media (min-width:820px) and (min-height:520px){
+main{max-width:1000px;display:grid;grid-template:1fr auto auto auto 1fr/minmax(320px,400px) minmax(0,1fr);column-gap:64px;row-gap:16px;padding:28px 40px;text-align:left}
+.who{grid-area:2/1}.fair{grid-area:3/1}.acts{grid-area:4/1;justify-items:start}.acts .note{max-width:none}.legal{grid-area:5/1;align-self:start}
+.room{grid-area:1/2/6/3;min-height:520px;align-self:stretch}.board{width:min(100cqw,100cqh,520px)}
+.num{font-size:88px}h1{font-size:42px}.plainly h1{font-size:50px}.cells b{font-size:12px;width:22px}}
+@media (max-height:560px){main{gap:7px;padding-top:calc(7px + env(safe-area-inset-top))}.num{font-size:clamp(42px,13.6vw,54px)}h1{font-size:clamp(22px,6.5vw,27px)}.kick{font-size:15.5px}.btn{min-height:54px}.btn.quiet{min-height:46px}.acts{gap:6px}.plain{min-height:38px}}
+</style>
+</head>
+<body>
+<main>
+<header class="who" id="who"><p class="tag" id="tag" hidden></p><p class="kick" id="kick"></p><p class="num" id="num" hidden></p><h1 id="call"></h1></header>
+<div class="room"><div class="board" id="board" role="img">
+<svg viewBox="0 0 500 500" aria-hidden="true"><defs><linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#58d8ff"/><stop offset=".5" stop-color="#8f79ff"/><stop offset="1" stop-color="#ff74cf"/></linearGradient></defs><rect x="3" y="3" width="494" height="494" rx="20" fill="#120f29" fill-opacity=".93" stroke="url(#edge)" stroke-width="3.5"/><path d="M2 62V22A20 20 0 0 1 22 2H62M438 2H478A20 20 0 0 1 498 22V62M498 438V478A20 20 0 0 1 478 498H438M62 498H22A20 20 0 0 1 2 478V438" fill="none" stroke="url(#edge)" stroke-width="8" stroke-linecap="round"/></svg>
+</div></div>
+<p class="fair" id="fair" hidden></p>
+<div class="acts">
+<a class="btn store" id="get" href="https://apps.apple.com/app/apple-store/id6829238316?pt=129699736&amp;ct=duel&amp;mt=8"></a>
+<button class="btn quiet" id="have"></button>
+<a class="plain" id="play" href="/play/"></a>
+<p class="note" id="note" hidden></p>
+</div>
+<div class="legal"><a href="/privacy.html" id="privacy"></a><a href="/support.html" id="support"></a></div>
+</main>
+
+<div class="sheet" id="after" role="dialog" aria-modal="true" aria-labelledby="after_title" hidden><div class="panel">
+<h2 class="done" id="after_title" tabindex="-1"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#5fe0a0"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#0c3a24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></h2>
+<ol class="steps" id="steps"></ol>
+<div class="stuck" id="stuck" hidden><b></b><span></span></div>
+<a class="btn" id="again" href="https://apps.apple.com/app/apple-store/id6829238316?pt=129699736&amp;ct=duel&amp;mt=8"></a>
+<button class="plain close"></button></div></div>
+<script>
+const PAGE = 'duel', LINKS = false, TEXTS = {"en":{"title":"Your friend challenges you","og_text":"Can you beat their score in Trinova? A free merge puzzle.","kick":"Your friend got","call":"Beat it.","dared":"Your friend challenges you.","accept":"Can you win?","same":"You both get the same tiles.","today":"Today's Daily Game is the same for everyone.","daily":"Daily Game","chaos":"Chaos","board":"Your friend's final board. Highest tile: {n}","get":"Get it free","have":"I have Trinova: open it","have_old":"I have Trinova","play":"Play in the browser","size":"about 115 MB","ten":"Try 10 seconds first","android":"No Android version yet, but you can play here.","desktop":"Made for iPhone and iPad. You can play here too.","copied":"Challenge copied","steps":["Get Trinova","Open it","Tap “Paste” on the card that greets you"],"steps_old":["Get Trinova","Open it and tap “Challenge”","Tap “Paste a friend's code”"],"again":"Open the App Store","update":"Update Trinova","stuck":"App Store didn't open?","stuck_why":"Instagram sometimes blocks it. Opening it in Safari works.","safari":"Open in Safari","close":"Close","privacy":"Privacy","support":"Support"},"tr":{"title":"Arkadaşın sana meydan okuyor","og_text":"Trinova'da skorunu geçebilir misin? Ücretsiz birleştirme bulmacası.","kick":"Arkadaşının skoru","call":"Geçebilir misin?","dared":"Arkadaşın sana meydan okuyor.","accept":"Var mısın?","same":"İkinize de aynı taşlar geliyor.","today":"Günün Oyunu bugün herkese aynı.","daily":"Günün Oyunu","chaos":"Kaos","board":"Arkadaşının son tahtası. En yüksek taş: {n}","get":"Ücretsiz indir","have":"Trinova bende var, aç","have_old":"Trinova bende var","play":"Tarayıcıda oyna","size":"yaklaşık 115 MB","ten":"Önce 10 saniyelik halini dene","android":"Android sürümü henüz yok, burada oynayabilirsin.","desktop":"iPhone ve iPad için yapıldı. Burada da oynayabilirsin.","copied":"Meydan okuma kopyalandı","steps":["Trinova'yı indir","Oyunu aç","Karşına çıkan kartta “Yapıştır”a dokun"],"steps_old":["Trinova'yı indir","Oyunu aç, “Meydan oku”ya dokun","“Arkadaşının kodunu yapıştır”a dokun"],"again":"App Store'u aç","update":"Trinova'yı güncelle","stuck":"App Store açılmadı mı?","stuck_why":"Bazen Instagram izin vermiyor. Safari'de açınca olur.","safari":"Safari'de aç","close":"Kapat","privacy":"Gizlilik","support":"Destek"},"es":{"title":"Te han retado","og_text":"¿Superas su puntuación en Trinova? Un puzle de unir fichas, gratis.","kick":"Te retan a superar","call":"¿Puedes?","dared":"Te han retado.","accept":"¿Aceptas?","same":"Las mismas fichas para los dos.","today":"El Juego del día es igual para todos.","daily":"Juego del día","chaos":"Caos","board":"El tablero final de tu rival. Ficha más alta: {n}","get":"Descargar gratis","have":"Ya tengo Trinova: abrir","have_old":"Ya tengo Trinova","play":"Jugar en el navegador","size":"unos 115 MB","ten":"Probar antes 10 segundos","android":"Aún no hay versión para Android, pero puedes jugar aquí.","desktop":"Hecho para iPhone y iPad. También puedes jugar aquí.","copied":"Desafío copiado","steps":["Descarga Trinova","Ábrelo","Toca «Pegar» en la tarjeta que aparece"],"steps_old":["Descarga Trinova","Ábrelo y toca «Desafío»","Toca «Pegar el código de un amigo»"],"again":"Abrir la App Store","update":"Actualizar Trinova","stuck":"¿No se abrió la App Store?","stuck_why":"A veces Instagram lo bloquea. En Safari sí funciona.","safari":"Abrir en Safari","close":"Cerrar","privacy":"Privacidad","support":"Ayuda"},"pt-BR":{"title":"Te desafiaram","og_text":"Consegue superar essa pontuação no Trinova? Quebra-cabeça de combinar, grátis.","kick":"Te desafiaram a superar","call":"Consegue?","dared":"Te desafiaram.","accept":"Você topa?","same":"As mesmas peças para os dois.","today":"O Jogo do dia é igual para todo mundo.","daily":"Jogo do dia","chaos":"Caos","board":"O tabuleiro final do seu rival. Maior peça: {n}","get":"Baixar grátis","have":"Já tenho o Trinova: abrir","have_old":"Já tenho o Trinova","play":"Jogar no navegador","size":"cerca de 115 MB","ten":"Testar 10 segundos antes","android":"Ainda não há versão para Android, mas dá para jogar aqui.","desktop":"Feito para iPhone e iPad. Dá para jogar aqui também.","copied":"Desafio copiado","steps":["Baixe o Trinova","Abra o jogo","Toque em “Colar” no cartão que aparece"],"steps_old":["Baixe o Trinova","Abra e toque em “Desafio”","Toque em “Colar o código de um amigo”"],"again":"Abrir a App Store","update":"Atualizar o Trinova","stuck":"A App Store não abriu?","stuck_why":"Às vezes o Instagram bloqueia. No Safari funciona.","safari":"Abrir no Safari","close":"Fechar","privacy":"Privacidade","support":"Suporte"},"de":{"title":"Du wirst herausgefordert","og_text":"Schaffst du mehr Punkte in Trinova? Ein kostenloses Merge-Puzzle.","kick":"Du wirst herausgefordert:","call":"Schaffst du mehr?","dared":"Du wirst herausgefordert.","accept":"Nimmst du an?","same":"Gleiche Steine für euch beide.","today":"Das Tagesspiel ist heute für alle gleich.","daily":"Tagesspiel","chaos":"Chaos","board":"Das letzte Spielfeld deines Gegners. Höchster Stein: {n}","get":"Gratis laden","have":"Ich habe Trinova: öffnen","have_old":"Ich habe Trinova","play":"Im Browser spielen","size":"etwa 115 MB","ten":"Erst 10 Sekunden testen","android":"Für Android gibt es Trinova noch nicht, aber du kannst hier spielen.","desktop":"Für iPhone und iPad gemacht. Du kannst auch hier spielen.","copied":"Duell kopiert","steps":["Trinova laden","Öffnen","Auf der Karte „Einsetzen“ antippen"],"steps_old":["Trinova laden","Öffnen und „Duell“ antippen","„Code eines Freundes einfügen“ antippen"],"again":"App Store öffnen","update":"Trinova aktualisieren","stuck":"App Store nicht geöffnet?","stuck_why":"Instagram blockiert das manchmal. In Safari klappt es.","safari":"In Safari öffnen","close":"Schließen","privacy":"Datenschutz","support":"Hilfe"},"fr":{"title":"On te lance un défi","og_text":"Feras-tu un meilleur score sur Trinova ? Un puzzle de fusion gratuit.","kick":"On te défie de battre","call":"Tu relèves le défi ?","dared":"On te lance un défi.","accept":"Tu le relèves ?","same":"Les mêmes tuiles pour vous deux.","today":"Le Jeu du jour est le même pour tous.","daily":"Jeu du jour","chaos":"Chaos","board":"Le plateau final de ton adversaire. Plus haute tuile : {n}","get":"Télécharger gratuitement","have":"J'ai déjà Trinova : ouvrir","have_old":"J'ai déjà Trinova","play":"Jouer dans le navigateur","size":"environ 115 Mo","ten":"Essayer 10 secondes d'abord","android":"Pas encore de version Android, mais tu peux jouer ici.","desktop":"Conçu pour iPhone et iPad. Tu peux aussi jouer ici.","copied":"Défi copié","steps":["Télécharge Trinova","Ouvre-le","Touche « Coller » sur la carte qui s'affiche"],"steps_old":["Télécharge Trinova","Ouvre-le et touche « Défi »","Touche « Coller le code d'un ami »"],"again":"Ouvrir l'App Store","update":"Mettre Trinova à jour","stuck":"L'App Store ne s'est pas ouvert ?","stuck_why":"Instagram le bloque parfois. Dans Safari, ça marche.","safari":"Ouvrir dans Safari","close":"Fermer","privacy":"Confidentialité","support":"Aide"},"it":{"title":"Ti hanno sfidato","og_text":"Riesci a fare di più su Trinova? Un puzzle di fusione gratuito.","kick":"Ti sfidano a superare","call":"Ce la fai?","dared":"Ti hanno sfidato.","accept":"Accetti?","same":"Le stesse tessere per entrambi.","today":"Il Gioco del giorno è uguale per tutti.","daily":"Gioco del giorno","chaos":"Caos","board":"Il tabellone finale del tuo rivale. Tessera più alta: {n}","get":"Scarica gratis","have":"Ho già Trinova: apri","have_old":"Ho già Trinova","play":"Gioca nel browser","size":"circa 115 MB","ten":"Prova prima 10 secondi","android":"Non c'è ancora una versione Android, ma puoi giocare qui.","desktop":"Fatto per iPhone e iPad. Puoi giocare anche qui.","copied":"Sfida copiata","steps":["Scarica Trinova","Aprilo","Tocca «Incolla» sulla scheda che appare"],"steps_old":["Scarica Trinova","Aprilo e tocca «Sfida»","Tocca «Incolla il codice di un amico»"],"again":"Apri l'App Store","update":"Aggiorna Trinova","stuck":"L'App Store non si è aperto?","stuck_why":"A volte Instagram lo blocca. In Safari funziona.","safari":"Apri in Safari","close":"Chiudi","privacy":"Privacy","support":"Assistenza"},"ru":{"title":"Тебе бросили вызов","og_text":"Сможешь набрать больше в Trinova? Бесплатная головоломка на слияние.","kick":"Тебе бросили вызов:","call":"Сможешь больше?","dared":"Тебе бросили вызов.","accept":"Принимаешь?","same":"У вас обоих одни и те же фишки.","today":"Игра дня сегодня одинакова для всех.","daily":"Игра дня","chaos":"Хаос","board":"Итоговое поле соперника. Старшая фишка: {n}","get":"Скачать бесплатно","have":"Trinova уже есть: открыть","have_old":"Trinova уже есть","play":"Играть в браузере","size":"около 115 МБ","ten":"Сначала попробовать 10 секунд","android":"Версии для Android пока нет, но можно играть здесь.","desktop":"Сделано для iPhone и iPad. Играть можно и здесь.","copied":"Вызов скопирован","steps":["Скачай Trinova","Открой игру","Нажми «Вставить» на карточке"],"steps_old":["Скачай Trinova","Открой и нажми «Вызов»","Нажми «Вставить код друга»"],"again":"Открыть App Store","update":"Обновить Trinova","stuck":"App Store не открылся?","stuck_why":"Instagram иногда мешает. В Safari всё работает.","safari":"Открыть в Safari","close":"Закрыть","privacy":"Конфиденциальность","support":"Поддержка"},"id":{"title":"Temanmu menantangmu","og_text":"Bisa kalahkan skornya di Trinova? Puzzle gabung ubin, gratis.","kick":"Temanmu dapat","call":"Bisa kalahkan?","dared":"Temanmu menantangmu.","accept":"Berani terima?","same":"Kalian berdua dapat ubin yang sama.","today":"Game Harian hari ini sama untuk semua.","daily":"Game Harian","chaos":"Chaos","board":"Papan akhir temanmu. Ubin tertinggi: {n}","get":"Unduh gratis","have":"Sudah punya Trinova: buka","have_old":"Sudah punya Trinova","play":"Main di browser","size":"sekitar 115 MB","ten":"Coba 10 detik dulu","android":"Belum ada versi Android, tapi kamu bisa main di sini.","desktop":"Dibuat untuk iPhone dan iPad. Kamu juga bisa main di sini.","copied":"Tantangan disalin","steps":["Unduh Trinova","Buka gamenya","Ketuk “Tempel” di kartu yang muncul"],"steps_old":["Unduh Trinova","Buka lalu ketuk “Tantangan”","Ketuk “Tempel kode teman”"],"again":"Buka App Store","update":"Perbarui Trinova","stuck":"App Store tidak terbuka?","stuck_why":"Instagram kadang memblokirnya. Di Safari bisa.","safari":"Buka di Safari","close":"Tutup","privacy":"Privasi","support":"Bantuan"}};
+// The phone's own language; ?l= overrides it, the sender's (the folder the
+// page lies in) stands in when it is none of ours.
+const wanted = [asked.get('l') || '', ...(navigator.languages || [navigator.language || ''])].map((l) => l.toLowerCase());
+const lang = wanted.map((l) => Object.keys(TEXTS).find((k) => l && k.slice(0, 2).toLowerCase() === l.slice(0, 2))).find(Boolean) || document.documentElement.lang, T = TEXTS[lang];
+document.documentElement.lang = lang;
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const put = (s, text) => $$(s).forEach((e) => { e.textContent = text; });
+
+// ---- anonymous count: one row for each step a visit reaches. No cookie and
+// nothing stored on the phone; the id lives only as long as the page.
+// The address is filled in when publishing (services/analytics_endpoint.txt).
+const COUNT = 'https://script.google.com/macros/s/AKfycbxlHv2yPkZbtTms8-upX3flTafjxjQ107fjCYBXSlDg2I4cRp8ZidkMBbezkHkBjpRx/exec', visit = 'w' + Math.random().toString(36).slice(2, 12), ua = navigator.userAgent, sent = {};
+const ios = /iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua), instagram = /Instagram/.test(ua);
+const device = (ios ? 'ios' : android ? 'android' : 'other') + (instagram ? '-instagram' : '');
+const count = (mode, score = '', result = '') => {
+	if (sent[mode] || !COUNT.startsWith('http')) return;
+	sent[mode] = 1;
+	const row = JSON.stringify({ id: `${visit}-${mode}`, player: visit, day: new Date().toLocaleDateString('sv'), mode, score, result, platform: device, version: PAGE });
+	try { if (!(navigator.sendBeacon && navigator.sendBeacon(COUNT, row))) fetch(COUNT, { method: 'POST', mode: 'no-cors', keepalive: true, body: row }).catch(() => {}); } catch (e) {}
+};
+
+// ---- copying. The old way goes first: it is done before the App Store takes
+// the screen, and it also works in Instagram's own browser.
+const clip = (text) => {
+	const a = document.createElement('textarea'); a.value = text; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+	document.body.append(a); a.select(); a.setSelectionRange(0, text.length);
+	let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove();
+	try { if (navigator.clipboard) return navigator.clipboard.writeText(text).then(() => true, () => ok); } catch (e) {}
+	return Promise.resolve(ok);
+};
+const told = (b, text) => { const was = b.dataset.was || (b.dataset.was = b.textContent); b.textContent = text; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = was; }, 2200); };
+
+// ---- a sheet from the bottom; the keyboard goes back to where it was after.
+let back = null;
+const open = (id) => { if (!$(id).hidden) return; back = document.activeElement; $(id).hidden = false; $(id).querySelector('h2').focus({ preventScroll: true }); };
+const shut = (id) => { $(id).hidden = true; if (back) back.focus({ preventScroll: true }); };
+$$('.sheet').forEach((s) => { s.addEventListener('keydown', (e) => { if (e.key === 'Escape') shut('#' + s.id); }); s.addEventListener('click', (e) => { if (e.target === s || e.target.closest('.close')) shut('#' + s.id); }); });
+
+// ---- leaving for another app: `then` runs when the page is still in front.
+const unlessGone = (ms, then) => {
+	let left = false; const gone = () => { left = true; };
+	addEventListener('pagehide', gone, { once: true }); addEventListener('blur', gone, { once: true }); document.addEventListener('visibilitychange', gone, { once: true });
+	setTimeout(() => { if (!left && !document.hidden) then(); }, ms);
+};
+const fill = (s, v) => s.replace('{n}', v), num = (n) => n.toLocaleString(lang);
+
+// ---- who, how much, on which tiles
+document.title = T.title;
+if (link.s) {
+	put('#kick', T.kick); put('#call', T.call);
+	const e = $('#num'), to = +link.s, from = calm ? to : Math.round(to * 0.62), t0 = performance.now(); e.hidden = false; e.classList.toggle('long', link.s.length > 7);
+	const step = (t) => { const k = calm ? 1 : Math.min(1, (t - t0) / 850); e.textContent = num(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 4)))); if (k < 1) requestAnimationFrame(step); };
+	step(t0);
+} else { $('#who').classList.add('plainly'); put('#call', T.dared); put('#kick', T.accept); $('#who').append($('#kick')); }
+if (link.m === 'd' || link.m === 'k') { put('#tag', (link.m === 'd' ? T.daily : T.chaos) + (link.m === 'd' && link.d ? ` #${link.d}` : '')); $('#tag').hidden = false; }
+if (link.c || link.m === 'd') { put('#fair', link.c ? T.same : T.today); $('#fair').hidden = false; }
+
+const board = $('#board');
+if (link.b) {
+	const levels = [...link.b].map((v) => parseInt(v, 36)), side = Math.sqrt(levels.length), top = Math.max(...levels), cells = document.createElement('div');
+	cells.className = 'cells'; cells.style.setProperty('--n', side);
+	levels.forEach((level, i) => {
+		const cell = document.createElement('i'); cells.append(cell);
+		if (!level) return;
+		const pic = new Image(), tag = document.createElement('b'); pic.src = `/duel/t/${level}.webp`; pic.alt = ''; pic.style.setProperty('--i', Math.floor(i / side) + i % side * 1.5 + 2); tag.textContent = level;
+		if (level === top && top > 5) cell.className = 'top';
+		cell.append(pic, tag);
+	});
+	board.append(cells); board.setAttribute('aria-label', fill(T.board, top));
+} else {
+	// Links from before the page carry no board: the game itself, then.
+	const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.poster = '/get/cosmos.webp'; v.src = '/get/cosmos.mp4'; v.preload = calm ? 'none' : 'auto';
+	const film = document.createElement('div'); film.className = 'film'; film.append(v); board.append(film); board.setAttribute('aria-label', 'Trinova'); if (!calm) v.play().catch(() => {});
+}
+
+// ---- what to press
+const line = (b, text, small) => { b.textContent = text; if (small) { const s = document.createElement(b.classList.contains('plain') ? 'i' : 'small'); s.textContent = small; b.append(s); } };
+const get = $('#get'), have = $('#have'), play = $('#play');
+play.href = '/play/?' + query;
+line(get, T.get); line(have, LINKS ? T.have : T.have_old); line(play, T.play, T.size);
+put('#privacy', T.privacy); put('#support', T.support); if (lang !== 'tr') $$('.legal a').forEach((a) => { a.href += '#en'; });
+if (!ios) {
+	// The game on the page comes first where there is no app.
+	play.className = 'btn'; line(play, T.play, T.size); get.before(play); get.classList.add('quiet'); have.hidden = true;
+	put('#note', android ? T.android : T.desktop); $('#note').hidden = false;
+	if (android) { get.textContent = T.ten; get.href = lang === 'tr' ? '/indir/' : '/get/'; get.classList.remove('store'); } else line(get, 'App Store', 'iPhone, iPad');
+}
+put('#after_title span', T.copied); put('#again', T.again); put('.close', T.close); put('#stuck b', T.stuck); put('#stuck span', T.stuck_why);
+const steps = (list) => $('#steps').replaceChildren(...list.map((text, i) => { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = i + 1; li.append(b, text); return li; }));
+const STORE = get.href, toStore = (e) => {
+	count('site_duel_get', link.s, link.m);
+	if (!ios) return;
+	clip(address); steps(LINKS ? T.steps : T.steps_old); $('#again').hidden = false; $('#again').textContent = T.again; $('#again').href = STORE; $('#stuck').hidden = true; open('#after');
+	// Instagram's own browser sometimes swallows App Store links: a way around.
+	unlessGone(2500, () => { if (instagram) { $('#stuck').hidden = false; $('#again').textContent = T.safari; $('#again').href = 'x-safari-' + STORE; } });
+};
+if (!android) get.addEventListener('click', toStore);
+have.addEventListener('click', () => {
+	count('site_duel_app', link.s, link.m); clip(address);
+	const byHand = () => { steps((LINKS ? T.steps : T.steps_old).slice(1)); $('#again').hidden = !LINKS; $('#again').textContent = T.update; $('#again').href = STORE; $('#stuck').hidden = true; open('#after'); };
+	if (!LINKS) return byHand();
+	location.href = 'trinova://duel?' + query;
+	unlessGone(2200, byHand);
+});
+play.addEventListener('click', () => count('site_duel_play', link.s, link.m));
+count('site_duel_open', link.s, link.m);
+</script>
+</body>
+</html>

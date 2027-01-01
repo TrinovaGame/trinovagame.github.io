@@ -1,221 +1,323 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Trinova: Merge Puzzle</title>
-		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// This address used to be the game itself. A friend's challenge goes to its
+// own page, an installed copy to where the game lives now.
+(() => {
+	const asked = new URLSearchParams(location.search), friend = /^[0-9a-f]{8}$/i.test(asked.get('r') || '');
+	const to = asked.has('c') ? '/duel/' + location.search : friend ? '/duel/?m=d&r=' + asked.get('r') : navigator.standalone || matchMedia('(display-mode: standalone)').matches ? '/play/' + location.search : '';
+	if (to) { document.documentElement.style.display = 'none'; location.replace(to); }
+	const l = (asked.get('l') || navigator.language || '').slice(0, 2).toLowerCase(); if (l === 'tr') document.documentElement.lang = 'tr';
+})();
+</script>
+<title>Trinova: Merge Puzzle</title>
+<meta name="description" content="A free merge puzzle for iPhone and iPad. Bring three matching tiles together and start the chain. No lives, works offline.">
+<meta name="theme-color" content="#0e0822">
+<meta name="apple-itunes-app" content="app-id=6829238316">
+<link rel="canonical" href="https://trinovagame.github.io/">
+<!--preview-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trinova">
+<meta property="og:url" content="https://trinovagame.github.io/">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Trinova: Merge Puzzle">
+<meta property="og:description" content="A free merge puzzle for iPhone and iPad. Bring three matching tiles together and start the chain. No lives, works offline.">
+<meta property="og:image" content="https://trinovagame.github.io/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trinova: Merge Puzzle">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Trinova: Merge Puzzle">
+<meta name="twitter:description" content="A free merge puzzle for iPhone and iPad. Bring three matching tiles together and start the chain. No lives, works offline.">
+<meta name="twitter:image" content="https://trinovagame.github.io/og/home.jpg">
+<!--/preview-->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Trinova: Merge Puzzle", "url": "https://trinovagame.github.io/", "image": "https://trinovagame.github.io/og/home.jpg", "description": "A free merge puzzle for iPhone and iPad. Bring three matching tiles together and start the chain. No lives, works offline.", "genre": "Puzzle", "playMode": "SinglePlayer", "gamePlatform": ["iPhone", "iPad"], "operatingSystem": "iOS", "applicationCategory": "GameApplication", "inLanguage": ["en", "tr", "es", "pt-BR", "de", "fr", "it", "ru", "id"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "sameAs": "https://apps.apple.com/app/id6829238316"}</script>
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/play/index.apple-touch-icon.png">
+<style>
+:root{--soft:#b9b1d6;--gold:#ffd25a;--out:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.5,.5,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#0e0822;-webkit-text-size-adjust:100%}
+body{margin:0;color:#fff;font:500 16px/1.35 ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(75% 48% at 50% 46%,#3b2283 0,transparent 100%),radial-gradient(62% 27% at 0 73%,#123b6b 0,transparent 100%),radial-gradient(60% 30% at 100% 0,#5b1a55 0,transparent 100%)}
+button{font:inherit;color:inherit;cursor:pointer}
+p,h1,h2,h3,ol,ul,figure{margin:0;padding:0}
+img,video,svg{display:block}
+[hidden]{display:none!important}
+.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:58px;padding:7px 14px;border:0;border-radius:21px;background:linear-gradient(180deg,#ffdf7e,#ffbf34);color:#2a1500;font-weight:800;font-size:19px;line-height:1.15;letter-spacing:-.01em;text-align:center;text-decoration:none;box-shadow:0 10px 34px rgba(255,184,40,.34);transition:transform .15s}
+.btn small{font-size:12.5px;font-weight:700;letter-spacing:0;opacity:.72}
+.btn:active{transform:scale(.96)}
+.btn.quiet{min-height:50px;background:rgba(255,255,255,.11);color:#fff;font-size:16.5px;box-shadow:none}
+.plain{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border:0;background:none;color:var(--soft);font-weight:700;font-size:15px;text-decoration:none}
+.sheet{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;background:rgba(6,3,18,.66);animation:in .3s var(--out)}
+@keyframes in{from{opacity:0}}
+.sheet .panel{width:100%;max-width:440px;padding:24px 20px calc(12px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;background:#1d1240;animation:up .5s var(--out)}
+@keyframes up{from{transform:translateY(60px)}}
+.sheet h2{font-size:25px;line-height:1.1;font-weight:900;letter-spacing:-.03em;text-wrap:balance}
+.sheet p{margin:8px auto 14px;max-width:340px;color:#d3cce9;text-wrap:balance}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (min-width:700px){.sheet{justify-content:center}.sheet .panel{border-radius:30px;padding-bottom:18px}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+html[lang=en] [lang=tr],html[lang=tr] [lang=en]{display:none}
+body{overflow-x:hidden}
+body:before{background:radial-gradient(75% 48% at 50% 30%,#3b2283 0,transparent 100%),radial-gradient(62% 27% at 0 73%,#123b6b 0,transparent 100%),radial-gradient(60% 30% at 100% 0,#5b1a55 0,transparent 100%)}
+.wide{width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
+section{padding:44px 0}
+h2{font-size:clamp(31px,8.3vw,50px);line-height:1.04;font-weight:900;letter-spacing:-.04em;text-wrap:balance}
+.lead{margin-top:10px;max-width:520px;font-size:clamp(16.5px,4.5vw,20px);line-height:1.34;color:#cfc7e8;text-wrap:pretty}
+.mid{text-align:center}.mid .lead{margin-left:auto;margin-right:auto}
 
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
-}
+.hero{position:relative;padding:calc(20px + env(safe-area-inset-top)) 0 24px;text-align:center;overflow:hidden}
+.logo{width:min(56vw,236px);margin:0 auto 20px}
+h1{font-size:clamp(35px,10.3vw,66px);line-height:1;font-weight:900;letter-spacing:-.048em;text-wrap:balance}
+.hero .lead{margin:13px auto 0;max-width:390px}
+.acts{display:grid;gap:9px;max-width:360px;margin:20px auto 0}
+.scan{display:none}
+.show{position:relative;width:100%;max-width:520px;margin:34px auto 0;padding:6px 0 10px}
+.phone{position:relative;width:min(66vw,282px);margin:0 auto;border-radius:38px;padding:7px;background:linear-gradient(150deg,#5b4a9c,#251b4b 40%,#3c2f74);box-shadow:0 34px 80px rgba(3,1,14,.6),0 0 110px rgba(126,92,255,.38)}
+.phone video{width:100%;aspect-ratio:480/854;border-radius:32px;object-fit:cover;background:#0d0a22}
+.float{position:absolute;width:var(--w);aspect-ratio:1;background:url(/tiles.webp) 0 0/400% 200%;animation:float var(--t) ease-in-out infinite alternate}
+.rest *{animation-play-state:paused}
+@keyframes float{from{transform:translate3d(0,-9px,0) rotate(-5deg)}to{transform:translate3d(0,11px,0) rotate(6deg)}}
 
-#canvas {
-	display: block;
-}
+.gallery{display:grid;gap:22px;margin-top:26px}
+.stage{position:relative;width:100%;max-width:470px;margin:0 auto;aspect-ratio:1;border-radius:34px;overflow:hidden;background:#150d33;box-shadow:0 0 0 1px rgba(160,140,255,.28),0 26px 70px rgba(3,1,14,.5)}
+.sky{position:absolute;inset:0;transition:opacity .7s}
+.ring,.ring i,.ring s{position:absolute;inset:0}
+.ring{animation:turn 90s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.ring i{transform:rotate(var(--a)) translateY(-35.5%)}
+.ring s{width:33%;height:33%;left:33.5%;top:33.5%;background-size:300% 300%;animation:back 90s linear infinite}
+@keyframes back{from{transform:rotate(var(--b))}to{transform:rotate(calc(var(--b) - 360deg))}}
+.core{position:absolute;left:12%;top:12%;width:76%;height:76%;object-fit:contain}
+.flash{position:absolute;left:10%;top:10%;width:80%;height:80%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,226,150,.5) 45%,transparent);opacity:0}
+.named{text-align:center}
+.named b{display:block;font-size:25px;line-height:1.15;font-weight:900;letter-spacing:-.03em}
+.named em{display:inline-block;margin-top:6px;padding:3px 11px;border-radius:20px;background:var(--r,#556);color:#120a2a;font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:.01em}
+.picks{display:flex;gap:9px;margin:0 -20px;padding:4px 20px 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.picks::-webkit-scrollbar{display:none}
+.picks button{flex:none;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(170,150,255,.2);transition:transform .2s,box-shadow .2s,background .2s}
+.picks button:after{content:"";display:block;width:100%;height:100%;border-radius:50%;background:var(--all) var(--x) var(--y)/800% 600%}
+.picks [aria-pressed=true]{background:rgba(255,210,90,.16);box-shadow:inset 0 0 0 3px var(--gold);transform:scale(1.06)}
 
-#canvas:focus {
-	outline: none;
-}
+.reels{display:flex;gap:20px;margin:28px -20px 0;padding:0 20px 8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.reels::-webkit-scrollbar{display:none}
+.reels figure{flex:none;width:min(68vw,282px);scroll-snap-align:center}
+.reels .phone{width:100%;box-shadow:0 22px 50px rgba(3,1,14,.5)}
+.reels figcaption{margin-top:14px;text-align:center;font-weight:800;font-size:17px;color:#e7e1fb}
 
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
+.modes{display:grid;gap:12px;margin-top:26px;list-style:none}
+.modes li{display:grid;grid-template-columns:74px 1fr;gap:15px;align-items:center;padding:14px 18px 14px 13px;border-radius:26px;background:rgba(255,255,255,.065)}
+.modes i{display:block;width:74px;height:74px;background:var(--all) var(--x) var(--y)/800% 600%}
+.modes h3{font-size:21px;line-height:1.15;font-weight:900;letter-spacing:-.025em}
+.modes p{margin-top:3px;color:#cfc7e8;font-size:15.5px;line-height:1.32;text-wrap:pretty}
 
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
+.try{display:grid;gap:18px;padding:30px 24px;border-radius:34px;background:linear-gradient(140deg,#3a2390,#5b2468);text-align:center}
+.try .lead{margin:9px auto 0}
+.try .btn{max-width:320px;margin:0 auto}
+.said{display:grid;gap:14px;margin-top:26px}
+.said blockquote{margin:0;padding:22px 24px;border-radius:28px;background:rgba(255,255,255,.065)}
+.said svg{width:112px;height:20px;margin:0 auto 10px}
+.said q{display:block;font-size:clamp(25px,7vw,36px);line-height:1.1;font-weight:900;letter-spacing:-.035em}
+.said footer{margin-top:9px;color:var(--soft);font-size:14.5px}
 
-#status {
-	background-color: #0d0829;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
+.foot{padding:34px 0 calc(110px + env(safe-area-inset-bottom));text-align:center;color:#a79fc6;font-size:14.5px}
+.foot nav{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;margin-top:10px}
+.foot a,.foot button{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border:0;background:none;color:#d3cce9;font-weight:700;text-decoration:none}
+.bar{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;align-items:center;gap:11px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#170e38;box-shadow:0 -1px 0 rgba(160,140,255,.22);visibility:hidden;transform:translateY(110%);transition:transform .35s var(--out),visibility 0s .35s}
+.bar.up{visibility:visible;transform:none;transition:transform .35s var(--out)}
+.bar img{width:44px;height:44px;border-radius:11px}
+.bar p{flex:1;font-size:13px;line-height:1.22;color:var(--soft)}.bar p b{display:block;color:#fff;font-size:15px}
+.bar a{flex:none;display:grid;place-content:center;min-height:44px;padding:0 20px;border-radius:22px;background:#fff;color:#1b0f3d;font-weight:800;text-decoration:none}
 
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
+@media (min-width:860px){
+section{padding:84px 0}
+.hero{padding:46px 0 60px;text-align:left}
+.hero .wide{display:grid;grid-template-columns:minmax(0,1fr) 480px;align-items:center;gap:40px}
+.logo{margin:0 0 34px;width:250px}.hero .lead{margin-left:0;max-width:430px}
+.acts{margin-left:0;max-width:340px}
+.side{display:flex;align-items:center;gap:26px;margin-top:26px}.side .acts{margin-top:0;flex:1}
+.scan{display:block;width:124px;color:var(--soft);font-size:13px;line-height:1.25;text-align:center}.scan svg{width:124px;height:124px;margin-bottom:8px;padding:9px;border-radius:18px;background:#fff}
+.show{margin:0}.phone{width:292px}
+.gallery{grid-template-columns:470px minmax(0,1fr);gap:22px 54px;align-items:start;margin-top:38px}
+.stage{grid-row:1/3;margin:0}.named{text-align:left;padding-top:8px}.named b{font-size:34px}
+.picks{display:grid;grid-template-columns:repeat(8,1fr);gap:9px;margin:0;padding:0;overflow:visible}.picks button{width:100%;height:auto;aspect-ratio:1}
+.reels{justify-content:center;gap:44px;margin-top:38px;overflow:visible}
+.modes{grid-template-columns:repeat(6,1fr);gap:16px;margin-top:38px}.lead{max-width:640px}.modes li{grid-column:span 2;grid-template-columns:1fr;align-content:start;justify-items:center;text-align:center;padding:22px 24px 26px}.modes i{width:104px;height:104px}
+.modes.five li:nth-child(4){grid-column:2/4}.modes.five li:nth-child(5){grid-column:4/6}.modes.four li{grid-column:span 3}
+.try{grid-template-columns:1fr auto;align-items:center;text-align:left;padding:44px 52px}.try .lead{margin-left:0}.try .btn{min-width:280px}
+.said{grid-template-columns:repeat(var(--n,1),1fr);max-width:calc(var(--n,1)*440px);margin-left:auto;margin-right:auto}
+.foot{padding-bottom:60px}.bar{display:none}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wide">
+<div>
+<svg class="logo" viewBox="0 0 590 100" role="img" aria-label="Trinova"><path fill="#fff" fill-rule="evenodd" d="M0 0H82V25A27 27 0 0 0 55 52V100H27V52A27 27 0 0 0 0 25Z"/><path fill="#fff" fill-rule="evenodd" transform="translate(89 0)" d="M0 0H45A32.5 32.5 0 0 1 61 60L80 100H0ZM41 21A11.5 11.5 0 1 0 41 44A11.5 11.5 0 1 0 41 21ZM27 100L39.5 71L52 100Z"/><path fill="#fff" fill-rule="evenodd" transform="translate(176 0)" d="M4 0H26A4 4 0 0 1 30 4V26A4 4 0 0 1 26 30H4A4 4 0 0 1 0 26V4A4 4 0 0 1 4 0ZM4 35H26A4 4 0 0 1 30 39V61A4 4 0 0 1 26 65H4A4 4 0 0 1 0 61V39A4 4 0 0 1 4 35ZM4 70H26A4 4 0 0 1 30 74V96A4 4 0 0 1 26 100H4A4 4 0 0 1 0 96V74A4 4 0 0 1 4 70Z"/><path fill="#fff" fill-rule="evenodd" transform="translate(215 0)" d="M0 0H84V100H0ZM33 0L57 47V0ZM27 53V100H51Z"/><mask id="n"><rect x="291" y="-20" width="140" height="140" fill="#fff"/><path transform="translate(361 50)" d="M0 -40C4 -9 9 -4 40 0C9 4 4 9 0 40C-4 9 -9 4 -40 0C-9 -4 -4 -9 0 -40Z" fill="#000"/></mask><circle cx="361" cy="50" r="50" fill="#19B5F0" mask="url(#n)"/><path transform="translate(424 0)" d="M4 3H96L50 95Z" fill="#FFB81C" stroke="#FFB81C" stroke-width="5" stroke-linejoin="round"/><path transform="translate(488 0)" d="M50 5L96 97H4Z" fill="#FF3D7F" stroke="#FF3D7F" stroke-width="5" stroke-linejoin="round"/></svg>
+<h1><span lang="en">Three tiles merge. The chain begins.</span><span lang="tr">Üç taş birleşir, zincir başlar.</span></h1>
+<p class="lead"><span lang="en">A free merge puzzle for iPhone and iPad. No lives, no waiting, no internet needed.</span><span lang="tr">iPhone ve iPad için ücretsiz birleştirme bulmacası. Can yok, beklemek yok, internet gerekmez.</span></p>
+<div class="side"><div class="acts" id="acts">
+<a class="btn store" id="main" href="https://apps.apple.com/app/apple-store/id6829238316?pt=129699736&amp;ct=site&amp;mt=8"><span><span lang="en">Get it free</span><span lang="tr">Ücretsiz indir</span></span><small id="where" hidden>iPhone, iPad</small></a>
+<a class="btn quiet play" id="play" href="/play/"><span id="fresh"><span lang="en">Play in the browser</span><span lang="tr">Tarayıcıda oyna</span></span><span id="old" hidden><span lang="en">Continue your game</span><span lang="tr">Oyununa devam et</span></span><small id="size"><span lang="en">about 115 MB</span><span lang="tr">yaklaşık 115 MB</span></small></a>
+</div><div class="scan" id="scan"><svg viewBox="0 0 37 37" role="img" aria-label="QR" shape-rendering="crispEdges"><path fill="#140b2e" d="M0 0h7v1h-7zM8 0h3v1h-3zM14 0h2v1h-2zM18 0h1v1h-1zM20 0h3v1h-3zM27 0h2v1h-2zM30 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM12 1h1v1h-1zM15 1h2v1h-2zM19 1h2v1h-2zM23 1h1v1h-1zM26 1h1v1h-1zM30 1h1v1h-1zM36 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h6v1h-6zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM22 2h4v1h-4zM28 2h1v1h-1zM30 2h1v1h-1zM32 2h3v1h-3zM36 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h2v1h-2zM16 3h2v1h-2zM19 3h2v1h-2zM22 3h1v1h-1zM25 3h4v1h-4zM30 3h1v1h-1zM32 3h3v1h-3zM36 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM15 4h1v1h-1zM17 4h3v1h-3zM22 4h1v1h-1zM24 4h1v1h-1zM26 4h3v1h-3zM30 4h1v1h-1zM32 4h3v1h-3zM36 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h2v1h-2zM19 5h4v1h-4zM24 5h2v1h-2zM28 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h7v1h-7zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h5v1h-5zM23 7h1v1h-1zM25 7h2v1h-2zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM9 8h1v1h-1zM13 8h4v1h-4zM20 8h2v1h-2zM25 8h2v1h-2zM28 8h1v1h-1zM30 8h1v1h-1zM33 8h1v1h-1zM35 8h2v1h-2zM0 9h2v1h-2zM4 9h1v1h-1zM7 9h3v1h-3zM11 9h1v1h-1zM14 9h3v1h-3zM21 9h1v1h-1zM25 9h2v1h-2zM28 9h1v1h-1zM30 9h2v1h-2zM35 9h1v1h-1zM1 10h2v1h-2zM4 10h1v1h-1zM6 10h1v1h-1zM11 10h2v1h-2zM14 10h2v1h-2zM17 10h2v1h-2zM23 10h2v1h-2zM27 10h1v1h-1zM29 10h1v1h-1zM31 10h1v1h-1zM34 10h1v1h-1zM0 11h1v1h-1zM2 11h1v1h-1zM9 11h1v1h-1zM11 11h3v1h-3zM15 11h1v1h-1zM19 11h1v1h-1zM22 11h4v1h-4zM27 11h1v1h-1zM29 11h1v1h-1zM33 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM6 12h3v1h-3zM11 12h1v1h-1zM16 12h2v1h-2zM24 12h3v1h-3zM28 12h3v1h-3zM32 12h1v1h-1zM34 12h3v1h-3zM1 13h3v1h-3zM8 13h4v1h-4zM19 13h2v1h-2zM24 13h1v1h-1zM26 13h3v1h-3zM30 13h4v1h-4zM35 13h2v1h-2zM1 14h1v1h-1zM3 14h1v1h-1zM6 14h5v1h-5zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h6v1h-6zM24 14h1v1h-1zM32 14h1v1h-1zM34 14h3v1h-3zM0 15h1v1h-1zM2 15h1v1h-1zM4 15h2v1h-2zM9 15h1v1h-1zM11 15h1v1h-1zM14 15h5v1h-5zM20 15h1v1h-1zM23 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM31 15h2v1h-2zM2 16h2v1h-2zM5 16h2v1h-2zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM16 16h3v1h-3zM20 16h1v1h-1zM22 16h1v1h-1zM24 16h2v1h-2zM30 16h1v1h-1zM32 16h5v1h-5zM2 17h1v1h-1zM4 17h2v1h-2zM7 17h1v1h-1zM9 17h1v1h-1zM13 17h1v1h-1zM16 17h2v1h-2zM19 17h3v1h-3zM25 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM31 17h1v1h-1zM34 17h3v1h-3zM1 18h1v1h-1zM3 18h1v1h-1zM5 18h5v1h-5zM14 18h4v1h-4zM19 18h1v1h-1zM22 18h3v1h-3zM26 18h1v1h-1zM30 18h3v1h-3zM34 18h3v1h-3zM1 19h2v1h-2zM5 19h1v1h-1zM7 19h2v1h-2zM11 19h2v1h-2zM17 19h3v1h-3zM22 19h1v1h-1zM24 19h1v1h-1zM27 19h1v1h-1zM29 19h1v1h-1zM31 19h5v1h-5zM0 20h1v1h-1zM4 20h1v1h-1zM6 20h4v1h-4zM11 20h4v1h-4zM16 20h3v1h-3zM21 20h1v1h-1zM27 20h3v1h-3zM31 20h3v1h-3zM36 20h1v1h-1zM2 21h4v1h-4zM7 21h1v1h-1zM9 21h2v1h-2zM12 21h2v1h-2zM16 21h1v1h-1zM19 21h3v1h-3zM23 21h2v1h-2zM28 21h2v1h-2zM33 21h1v1h-1zM0 22h7v1h-7zM9 22h1v1h-1zM16 22h2v1h-2zM20 22h6v1h-6zM29 22h1v1h-1zM31 22h1v1h-1zM35 22h2v1h-2zM0 23h2v1h-2zM5 23h1v1h-1zM7 23h1v1h-1zM11 23h3v1h-3zM16 23h1v1h-1zM18 23h3v1h-3zM24 23h2v1h-2zM27 23h1v1h-1zM29 23h1v1h-1zM32 23h3v1h-3zM36 23h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM13 24h2v1h-2zM18 24h2v1h-2zM21 24h3v1h-3zM25 24h1v1h-1zM28 24h1v1h-1zM30 24h3v1h-3zM34 24h1v1h-1zM1 25h2v1h-2zM8 25h2v1h-2zM12 25h3v1h-3zM16 25h3v1h-3zM20 25h1v1h-1zM25 25h1v1h-1zM29 25h1v1h-1zM31 25h1v1h-1zM33 25h1v1h-1zM35 25h2v1h-2zM1 26h3v1h-3zM5 26h4v1h-4zM10 26h4v1h-4zM15 26h3v1h-3zM19 26h1v1h-1zM22 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM32 26h1v1h-1zM35 26h1v1h-1zM0 27h1v1h-1zM2 27h1v1h-1zM5 27h1v1h-1zM9 27h1v1h-1zM13 27h2v1h-2zM16 27h1v1h-1zM18 27h1v1h-1zM21 27h3v1h-3zM27 27h1v1h-1zM30 27h1v1h-1zM35 27h2v1h-2zM2 28h2v1h-2zM5 28h3v1h-3zM9 28h1v1h-1zM11 28h3v1h-3zM15 28h1v1h-1zM18 28h1v1h-1zM20 28h4v1h-4zM25 28h1v1h-1zM27 28h6v1h-6zM35 28h2v1h-2zM8 29h1v1h-1zM10 29h1v1h-1zM12 29h4v1h-4zM17 29h1v1h-1zM20 29h1v1h-1zM23 29h3v1h-3zM28 29h1v1h-1zM32 29h1v1h-1zM34 29h1v1h-1zM36 29h1v1h-1zM0 30h7v1h-7zM8 30h3v1h-3zM12 30h1v1h-1zM14 30h4v1h-4zM25 30h2v1h-2zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM34 30h1v1h-1zM36 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h4v1h-4zM15 31h2v1h-2zM20 31h3v1h-3zM24 31h1v1h-1zM28 31h1v1h-1zM32 31h1v1h-1zM35 31h1v1h-1zM0 32h1v1h-1zM2 32h3v1h-3zM6 32h1v1h-1zM10 32h1v1h-1zM12 32h4v1h-4zM18 32h2v1h-2zM23 32h4v1h-4zM28 32h6v1h-6zM0 33h1v1h-1zM2 33h3v1h-3zM6 33h1v1h-1zM8 33h1v1h-1zM10 33h3v1h-3zM14 33h2v1h-2zM18 33h1v1h-1zM21 33h2v1h-2zM28 33h3v1h-3zM32 33h2v1h-2zM0 34h1v1h-1zM2 34h3v1h-3zM6 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM13 34h2v1h-2zM16 34h4v1h-4zM24 34h3v1h-3zM30 34h1v1h-1zM32 34h1v1h-1zM35 34h1v1h-1zM0 35h1v1h-1zM6 35h1v1h-1zM9 35h4v1h-4zM14 35h1v1h-1zM16 35h1v1h-1zM18 35h1v1h-1zM22 35h2v1h-2zM25 35h2v1h-2zM28 35h1v1h-1zM31 35h4v1h-4zM0 36h7v1h-7zM8 36h1v1h-1zM11 36h1v1h-1zM13 36h1v1h-1zM15 36h1v1h-1zM17 36h2v1h-2zM20 36h1v1h-1zM22 36h1v1h-1zM24 36h3v1h-3zM32 36h2v1h-2zM35 36h2v1h-2z"/></svg><span lang="en">Scan it with your iPhone</span><span lang="tr">iPhone'unla okut</span></div></div>
+</div>
+<div class="show" aria-hidden="true">
+<b class="float" style="--w:31%;--t:7s;left:-3%;top:9%;background-position:0 0"></b><b class="float" style="--w:36%;--t:9s;right:-6%;top:3%;background-position:33.333% 0"></b>
+<b class="float" style="--w:35%;--t:8s;right:-5%;top:58%;background-position:66.667% 0"></b><b class="float" style="--w:36%;--t:10s;left:-6%;top:63%;background-position:100% 0"></b>
+<b class="float" style="--w:25%;--t:6.5s;left:5%;top:38%;background-position:0 100%"></b><b class="float" style="--w:27%;--t:8.5s;right:3%;top:33%;background-position:33.333% 100%"></b>
+<div class="phone"><video muted playsinline loop preload="none" data-en="/get/cosmos" data-tr="/indir/kozmos"></video></div>
+</div></div></header>
 
-#status-splash.show-image--false {
-	display: none;
-}
+<section id="looks"><div class="wide">
+<div class="mid"><h2><span lang="en">One puzzle, 38 looks</span><span lang="tr">Tek bulmaca, 38 görünüm</span></h2><p class="lead"><span lang="en">Each one has its own tiles, effects, sounds and music. Tap one.</span><span lang="tr">Her birinin kendi taşları, efektleri, sesleri ve müziği var. Birine dokun.</span></p></div>
+<div class="gallery"><div class="stage" id="stage" aria-hidden="true"><div class="sky"></div><div class="sky"></div><div class="ring"></div><div class="flash"></div><img class="core" alt="" width="520" height="520"></div>
+<p class="named" aria-live="polite"><b id="name"></b><em id="rare"></em></p>
+<div class="picks" id="picks"></div></div>
+</div></section>
 
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
+<section><div class="wide">
+<div class="mid"><h2><span lang="en">This is the game itself</span><span lang="tr">Bu, oyunun ta kendisi</span></h2><p class="lead"><span lang="en">Recorded while playing. Three looks, the same rules.</span><span lang="tr">Oynarken kaydedildi. Üç görünüm, aynı kurallar.</span></p></div>
+<div class="reels">
+<figure><div class="phone"><video muted playsinline loop preload="none" data-en="/get/fruit" data-tr="/indir/meyve"></video></div><figcaption>Tutti Frutti</figcaption></figure>
+<figure><div class="phone"><video muted playsinline loop preload="none" data-en="/get/pixel" data-tr="/indir/piksel"></video></div><figcaption><span lang="en">Pixel</span><span lang="tr">Piksel</span></figcaption></figure>
+<figure><div class="phone"><video muted playsinline loop preload="none" data-en="/get/null" data-tr="/indir/null"></video></div><figcaption>NULL</figcaption></figure>
+</div></div></section>
 
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
+<section><div class="wide">
+<div class="mid"><h2><span lang="en">Four ways to play</span><span lang="tr">Dört ayrı oyun</span></h2></div>
+<ul class="modes four"><li><i style="--x:0.000%;--y:0%"></i><div><h3><span lang="en">Survival</span><span lang="tr">Hayatta Kalma</span></h3><p><span lang="en">Endless. How long can you keep the board alive?</span><span lang="tr">Sonsuz oyun. Tahtayı ne kadar ayakta tutabilirsin?</span></p></div></li><li><i style="--x:85.714%;--y:40%"></i><div><h3><span lang="en">Campaign</span><span lang="tr">Kampanya</span></h3><p><span lang="en">100 handmade levels in five worlds. A rogue AI waits at the end of each one.</span><span lang="tr">Beş dünyada elle tasarlanmış 100 bölüm. Her dünyanın sonunda asi bir yapay zekâ bekliyor.</span></p></div></li><li><i style="--x:28.571%;--y:0%"></i><div><h3><span lang="en">Daily Game</span><span lang="tr">Günün Oyunu</span></h3><p><span lang="en">One game a day, the same tiles for everyone.</span><span lang="tr">Her gün bir oyun, herkese aynı taşlar.</span></p></div></li><li><i style="--x:28.571%;--y:40%"></i><div><h3><span lang="en">Challenge</span><span lang="tr">Meydan oku</span></h3><p><span lang="en">Send your game to a friend. They play the very same tiles.</span><span lang="tr">Oyununu arkadaşına gönder, o da aynı taşlarla oynasın.</span></p></div></li></ul>
+</div></section>
 
-#status-progress, #status-notice {
-	display: none;
-}
+<section><div class="wide">
+<div class="try"><div><h2><span lang="en">Not sure yet?</span><span lang="tr">Emin değil misin?</span></h2><p class="lead"><span lang="en">Play a 10-second version right here. Nothing to download.</span><span lang="tr">10 saniyelik halini hemen burada oyna. Hiçbir şey indirmeden.</span></p></div><a class="btn" id="ten" href="/get/"><span lang="en">Play 10 seconds</span><span lang="tr">10 saniye oyna</span></a></div>
+</div></section>
 
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
+<section class="mid"><div class="wide">
+<h2><span lang="en">What a player says</span><span lang="tr">Oynayanlar diyor ki</span></h2>
+<div class="said" style="--n:1" lang="en"><blockquote><svg viewBox="0 0 112 20" role="img" aria-label="5/5" fill="#ffd25a"><path transform="translate(0 0)" d="M10 .8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L10 15.4l-5.8 3.2 1.3-6.5L.6 7.600l6.600-.8z"/><path transform="translate(23 0)" d="M10 .8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L10 15.4l-5.8 3.2 1.3-6.5L.6 7.600l6.600-.8z"/><path transform="translate(46 0)" d="M10 .8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L10 15.4l-5.8 3.2 1.3-6.5L.6 7.600l6.600-.8z"/><path transform="translate(69 0)" d="M10 .8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L10 15.4l-5.8 3.2 1.3-6.5L.6 7.600l6.600-.8z"/><path transform="translate(92 0)" d="M10 .8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L10 15.4l-5.8 3.2 1.3-6.5L.6 7.600l6.600-.8z"/></svg><q>Felaket sarıyor</q><footer>App Store review from Türkiye. In English: it's insanely addictive.</footer></blockquote></div><div class="said" style="--n:2" lang="tr"><blockquote><svg viewBox="0 0 112 20" role="img" aria-label="5/5" fill="#ffd25a"><path transform="translate(0 0)" d="M10 .8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L10 15.4l-5.8 3.2 1.3-6.5L.6 7.600l6.600-.8z"/><path transform="translate(23 0)" d="M10 .8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L10 15.4l-5.8 3.2 1.3-6.5L.6 7.600l6.600-.8z"/><path transform="translate(46 0)" d="M10 .8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L10 15.4l-5.8 3.2 1.3-6.5L.6 7.600l6.600-.8z"/><path transform="translate(69 0)" d="M10 .8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L10 15.4l-5.8 3.2 1.3-6.5L.6 7.600l6.600-.8z"/><path transform="translate(92 0)" d="M10 .8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L10 15.4l-5.8 3.2 1.3-6.5L.6 7.600l6.600-.8z"/></svg><q>Felaket sarıyor</q><footer>App Store yorumu</footer></blockquote><blockquote><svg viewBox="0 0 112 20" role="img" aria-label="5/5" fill="#ffd25a"><path transform="translate(0 0)" d="M10 .8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L10 15.4l-5.8 3.2 1.3-6.5L.6 7.600l6.600-.8z"/><path transform="translate(23 0)" d="M10 .8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L10 15.4l-5.8 3.2 1.3-6.5L.6 7.600l6.600-.8z"/><path transform="translate(46 0)" d="M10 .8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L10 15.4l-5.8 3.2 1.3-6.5L.6 7.600l6.600-.8z"/><path transform="translate(69 0)" d="M10 .8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L10 15.4l-5.8 3.2 1.3-6.5L.6 7.600l6.600-.8z"/><path transform="translate(92 0)" d="M10 .8l2.8 6 6.6.8-4.9 4.5 1.3 6.5L10 15.4l-5.8 3.2 1.3-6.5L.6 7.600l6.600-.8z"/></svg><q>Harika, bayıldım.</q><footer>App Store yorumu</footer></blockquote></div>
+</div></section>
 
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
-}
-		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<link rel="manifest" href="index.manifest.json">
-<meta name="apple-mobile-web-app-title" content="Trinova"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><style>input, textarea { font-size: 16px !important; } html, body { overscroll-behavior: none; touch-action: none; overflow: hidden; }</style><script>/* Swipes must never scroll or pull-to-refresh the page; a game in progress asks before the page is left. */ document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false }); window.trinovaGuard = false; window.addEventListener('beforeunload', function (e) { if (window.trinovaGuard) { e.preventDefault(); e.returnValue = ''; } }); /* Updates: a new version is looked for at launch, whenever the app comes back to the screen and every 15 minutes. Once it is in place the page reloads by itself only right at launch with no game in progress; otherwise window.trinovaUpdateReady tells the game to offer an Update button. */ if ('serviceWorker' in navigator) { var trinovaReloaded = false; navigator.serviceWorker.addEventListener('controllerchange', function () { if (trinovaReloaded || window.trinovaGuard || performance.now() > 30000) { window.trinovaUpdateReady = true; return; } trinovaReloaded = true; window.location.reload(); }); navigator.serviceWorker.getRegistration().then(function (reg) { if (!reg) { return; } var take = function (w) { if (w && navigator.serviceWorker.controller) { w.postMessage('claim'); } }; take(reg.waiting); reg.addEventListener('updatefound', function () { var w = reg.installing; if (w) { w.addEventListener('statechange', function () { if (w.state === 'installed') { take(w); } }); } }); reg.update(); document.addEventListener('visibilitychange', function () { if (!document.hidden) { reg.update(); } }); setInterval(function () { reg.update(); }, 900000); }); } /* iPhone: when the on-screen keyboard closes (or the page is scrolled), Safari can leave the page shifted and the game stops redrawing until the phone is turned. Put the page back and tell the game the screen changed, which is what turning the phone did. */ (function () { var settle = function () { window.scrollTo(0, 0); window.dispatchEvent(new Event('resize')); }; var later = function () { setTimeout(settle, 250); setTimeout(settle, 700); }; if (window.visualViewport) { window.visualViewport.addEventListener('resize', later); } document.addEventListener('focusout', later); window.addEventListener('orientationchange', later); document.addEventListener('visibilitychange', function () { if (!document.hidden) { later(); } }); })(); /* Sound on iPhones: the game tells Safari it plays media, so sound works with the ring/silent switch on (like a video); and a sound engine iOS paused (app left, a call, a lock) is started again on the next touch or return. */ (function () { try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; } } catch (e) {} var Native = window.AudioContext || window.webkitAudioContext; if (!Native) { return; } var contexts = []; window.trinovaAudio = contexts; var Tracked = function (options) { var ctx = options === undefined ? new Native() : new Native(options); contexts.push(ctx); return ctx; }; Tracked.prototype = Native.prototype; window.AudioContext = Tracked; if (window.webkitAudioContext) { window.webkitAudioContext = Tracked; } var wake = function () { contexts.forEach(function (ctx) { if (ctx.state !== 'running' && ctx.state !== 'closed') { ctx.resume(); } }); }; ['touchstart', 'touchend', 'pointerup', 'mousedown', 'keydown'].forEach(function (name) { document.addEventListener(name, wake, true); }); document.addEventListener('visibilitychange', function () { if (!document.hidden) { wake(); } }); window.addEventListener('pageshow', wake); })();</script>
-	</head>
-	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
+<footer class="foot"><div class="wide"><p><span lang="en">Made by one person in Türkiye. Every tile, effect and song is original.</span><span lang="tr">Türkiye'de tek bir kişi tarafından yapıldı. Her taş, her efekt, her müzik özgün.</span></p>
+<nav><a href="/press/"><span lang="en">Press kit</span><span lang="tr">Basın kiti</span></a><a class="help" href="/privacy.html"><span lang="en">Privacy</span><span lang="tr">Gizlilik</span></a><a class="help" href="/support.html"><span lang="en">Support</span><span lang="tr">Destek</span></a><button id="lang"><span lang="en">Türkçe</span><span lang="tr">English</span></button></nav></div></footer>
 
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
+<div class="bar" id="bar"><img src="/favicon.png" alt=""><p><b>Trinova</b><span lang="en">Free merge puzzle</span><span lang="tr">Ücretsiz birleştirme bulmacası</span></p><a class="store" href="https://apps.apple.com/app/apple-store/id6829238316?pt=129699736&amp;ct=site&amp;mt=8"><span lang="en">Get</span><span lang="tr">İndir</span></a></div>
 
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
-		</div>
+<div class="sheet" id="stuck" role="dialog" aria-modal="true" aria-labelledby="stuck_title" hidden><div class="panel">
+<h2 id="stuck_title" tabindex="-1"><span lang="en">App Store didn't open?</span><span lang="tr">App Store açılmadı mı?</span></h2><p><span lang="en">Instagram sometimes blocks it. Opening it in Safari works.</span><span lang="tr">Bazen Instagram izin vermiyor. Safari'de açınca olur.</span></p>
+<a class="btn" id="safari" href="#"><span lang="en">Open in Safari</span><span lang="tr">Safari'de aç</span></a><button class="plain close"><span lang="en">Close</span><span lang="tr">Kapat</span></button></div></div>
+<script>
+const PAGE = 'home', LOOKS = [{"id":"cosmic_genesis","en":"Cosmic Genesis","tr":"Cosmic Genesis","rarity":4,"top":"1a0d33","bottom":"03030d","at":0},{"id":"fruit","en":"Tutti Frutti","tr":"Tutti Frutti","rarity":1,"top":"8cd9ff","bottom":"ffebb3","at":1},{"id":"chronos","en":"Chronos: Clock of Time","tr":"Kronos: Zamanın Saati","rarity":4,"top":"030512","bottom":"171229","at":2},{"id":"sakura","en":"Sakura Dojo","tr":"Sakura Dojo","rarity":3,"top":"1f1440","bottom":"8c4d73","at":3},{"id":"cat_cafe","en":"Cat Café","tr":"Kedi Kafe","rarity":1,"top":"fcd9d9","bottom":"ffedde","at":4},{"id":"inferno","en":"Inferno","tr":"Inferno","rarity":3,"top":"330a05","bottom":"0a0303","at":5},{"id":"atlantis","en":"Atlantis","tr":"Atlantis","rarity":3,"top":"083352","bottom":"00050f","at":6},{"id":"turkey","en":"Türkiye","tr":"Türkiye","rarity":2,"top":"1a1f59","bottom":"292e61","at":7},{"id":"pixel","en":"Pixel","tr":"Piksel","rarity":2,"top":"5285f2","bottom":"26409e","at":8},{"id":"diamond","en":"Diamond Vault","tr":"Elmas Kasası","rarity":3,"top":"03040a","bottom":"0d0a1a","at":9},{"id":"dino","en":"Dino Valley","tr":"Dino Vadisi","rarity":1,"top":"f29959","bottom":"335933","at":10},{"id":"kraken","en":"Kraken's Wrath","tr":"Kraken'in Gazabı","rarity":3,"top":"03050d","bottom":"082e38","at":11},{"id":"bonbon","en":"Bonbon","tr":"Bonbon","rarity":1,"top":"541a4d","bottom":"1a0a2b","at":12},{"id":"pharaoh","en":"Pharaoh's Curse","tr":"Firavunun Laneti","rarity":3,"top":"0d0a29","bottom":"4d3340","at":13},{"id":"neon80s","en":"Neon '80s","tr":"Neon 80'ler","rarity":2,"top":"080314","bottom":"4d0f52","at":14},{"id":"garden","en":"Magic Garden","tr":"Sihirli Bahçe","rarity":2,"top":"80c7ff","bottom":"8cd980","at":15},{"id":"usa","en":"USA","tr":"ABD","rarity":2,"top":"0d0f2e","bottom":"0f1a38","at":16},{"id":"aurora","en":"Northern Lights","tr":"Kuzey Işıkları","rarity":3,"top":"0a1438","bottom":"03050f","at":17},{"id":"knight","en":"Knight","tr":"Şövalye","rarity":2,"top":"211c29","bottom":"0d0a12","at":18},{"id":"cafe","en":"Coffee Break","tr":"Kahve Molası","rarity":1,"top":"1f1412","bottom":"4d2e1f","at":19},{"id":"cyberpunk","en":"Neon Cyberpunk","tr":"Neon Siberpunk","rarity":3,"top":"050512","bottom":"1f0824","at":20},{"id":"italy","en":"Italy","tr":"İtalya","rarity":2,"top":"52619e","bottom":"ffad6b","at":21},{"id":"dragon_hoard","en":"Dragon's Hoard","tr":"Ejderha Hazinesi","rarity":2,"top":"33140a","bottom":"0b0505","at":22},{"id":"winter","en":"Winter Tale","tr":"Kış Masalı","rarity":2,"top":"050a1f","bottom":"1f3361","at":23},{"id":"france","en":"France","tr":"Fransa","rarity":2,"top":"0a0f33","bottom":"141a40","at":34},{"id":"symphony","en":"Symphony","tr":"Senfoni","rarity":3,"top":"211233","bottom":"05050f","at":35},{"id":"golden_age","en":"Golden Age","tr":"Altın Çağ","rarity":3,"top":"05080d","bottom":"1a140d","at":36},{"id":"brazil","en":"Brazil","tr":"Brezilya","rarity":2,"top":"383380","bottom":"d9b380","at":37},{"id":"divine_light","en":"Divine Light","tr":"İlahi Işık","rarity":3,"top":"1a123d","bottom":"331a33","at":38},{"id":"britain","en":"United Kingdom","tr":"Birleşik Krallık","rarity":2,"top":"2e3361","bottom":"242e4d","at":39},{"id":"artist","en":"Artist Pack","tr":"Sanatçı Paketi","rarity":2,"top":"211c29","bottom":"120f17","at":40},{"id":"spain","en":"Spain","tr":"İspanya","rarity":2,"top":"4d387a","bottom":"ff9959","at":41},{"id":"thunderstorm","en":"Thunderstorm","tr":"Thunderstorm","rarity":1,"top":"090f1c","bottom":"030409","at":42},{"id":"germany","en":"Germany","tr":"Almanya","rarity":2,"top":"5273b8","bottom":"669e4d","at":43},{"id":"russia","en":"Russia","tr":"Rusya","rarity":2,"top":"1f1f4d","bottom":"e6ebfa","at":44},{"id":"indonesia","en":"Indonesia","tr":"Endonezya","rarity":2,"top":"593873","bottom":"386b38","at":45},{"id":"classic","en":"Classic","tr":"Klasik","rarity":0,"top":"0f0d33","bottom":"08081f","at":46},{"id":"null","en":"NULL","tr":"NULL","rarity":5,"top":"00050a","bottom":"0a0008","at":47}], RARE = [["Common", "Sıradan", "#c3cbe2"], ["Rare", "Nadir", "#7fcbff"], ["Epic", "Epik", "#cf9bff"], ["Legendary", "Efsanevi", "#ffcf5c"], ["Mythic", "Mitik", "#ff8fa9"], ["One of a kind", "Eşsiz", "#6ff0cf"]];
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const put = (s, text) => $$(s).forEach((e) => { e.textContent = text; });
 
-		<script src="index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":76258684,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
-const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
+// ---- anonymous count: one row for each step a visit reaches. No cookie and
+// nothing stored on the phone; the id lives only as long as the page.
+// The address is filled in when publishing (services/analytics_endpoint.txt).
+const COUNT = 'https://script.google.com/macros/s/AKfycbxlHv2yPkZbtTms8-upX3flTafjxjQ107fjCYBXSlDg2I4cRp8ZidkMBbezkHkBjpRx/exec', visit = 'w' + Math.random().toString(36).slice(2, 12), ua = navigator.userAgent, sent = {};
+const ios = /iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua), instagram = /Instagram/.test(ua);
+const device = (ios ? 'ios' : android ? 'android' : 'other') + (instagram ? '-instagram' : '');
+const count = (mode, score = '', result = '') => {
+	if (sent[mode] || !COUNT.startsWith('http')) return;
+	sent[mode] = 1;
+	const row = JSON.stringify({ id: `${visit}-${mode}`, player: visit, day: new Date().toLocaleDateString('sv'), mode, score, result, platform: device, version: PAGE });
+	try { if (!(navigator.sendBeacon && navigator.sendBeacon(COUNT, row))) fetch(COUNT, { method: 'POST', mode: 'no-cors', keepalive: true, body: row }).catch(() => {}); } catch (e) {}
+};
 
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
+// ---- copying. The old way goes first: it is done before the App Store takes
+// the screen, and it also works in Instagram's own browser.
+const clip = (text) => {
+	const a = document.createElement('textarea'); a.value = text; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+	document.body.append(a); a.select(); a.setSelectionRange(0, text.length);
+	let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove();
+	try { if (navigator.clipboard) return navigator.clipboard.writeText(text).then(() => true, () => ok); } catch (e) {}
+	return Promise.resolve(ok);
+};
+const told = (b, text) => { const was = b.dataset.was || (b.dataset.was = b.textContent); b.textContent = text; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = was; }, 2200); };
 
-	let initializing = true;
-	let statusMode = '';
+// ---- a sheet from the bottom; the keyboard goes back to where it was after.
+let back = null;
+const open = (id) => { if (!$(id).hidden) return; back = document.activeElement; $(id).hidden = false; $(id).querySelector('h2').focus({ preventScroll: true }); };
+const shut = (id) => { $(id).hidden = true; if (back) back.focus({ preventScroll: true }); };
+$$('.sheet').forEach((s) => { s.addEventListener('keydown', (e) => { if (e.key === 'Escape') shut('#' + s.id); }); s.addEventListener('click', (e) => { if (e.target === s || e.target.closest('.close')) shut('#' + s.id); }); });
 
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
+// ---- leaving for another app: `then` runs when the page is still in front.
+const unlessGone = (ms, then) => {
+	let left = false; const gone = () => { left = true; };
+	addEventListener('pagehide', gone, { once: true }); addEventListener('blur', gone, { once: true }); document.addEventListener('visibilitychange', gone, { once: true });
+	setTimeout(() => { if (!left && !document.hidden) then(); }, ms);
+};
+const root = document.documentElement, STORE = 'https://apps.apple.com/app/apple-store/id6829238316?pt=129699736&ct=site&mt=8';
+
+// ---- buttons for the visitor's device; someone with a saved game goes on
+if (!ios) {
+	$('#main').before($('#play'));
+	$('#play').classList.remove('quiet'); $('#main').classList.add('quiet'); $('#main span').textContent = 'App Store'; $('#where').hidden = false;
+	if (android) { $('#main').hidden = true; $('#scan').hidden = true; $('#bar').hidden = true; } else if (innerWidth < 860) $('#scan').hidden = true;
+} else $('#scan').hidden = true;
+if (window.indexedDB && indexedDB.databases) indexedDB.databases().then((all) => { if (all.some((d) => d.name === '/userfs')) { $('#fresh').hidden = true; $('#old').hidden = false; $('#size').hidden = true; } }).catch(() => {});
+$$('.play').forEach((a) => a.addEventListener('click', () => count('site_home_play')));
+$$('.store').forEach((a) => a.addEventListener('click', () => { count('site_home_get'); if (ios) unlessGone(2500, () => { if (instagram) open('#stuck'); }); }));
+$('#safari').href = 'x-safari-' + STORE;
+const speak = () => { $('#ten').href = root.lang === 'tr' ? '/indir/' : '/get/'; $$('.help').forEach((a) => { a.hash = root.lang === 'tr' ? '' : 'en'; }); if (now >= 0) tell(); };
+$('#lang').onclick = () => { root.lang = root.lang === 'tr' ? 'en' : 'tr'; speak(); posters(); scrollTo(0, 0); };
+
+// ---- videos run only while they are seen, in the page's language
+const film = (v) => v.dataset[root.lang === 'tr' ? 'tr' : 'en'], posters = () => $$('video').forEach((v) => { if (v.dataset.near) v.poster = film(v) + '.webp'; if (v.src) v.src = film(v) + '.mp4'; });
+$('.show video').dataset.near = 1; posters();
+const seen = (list, room, then) => { const eye = new IntersectionObserver((all) => all.forEach((e) => then(e.target, e.isIntersecting, e)), room); list.forEach((e) => eye.observe(e)); };
+const thrifty = navigator.connection && navigator.connection.saveData;
+seen($$('video'), { rootMargin: '500px' }, (v, on) => { if (on && !v.dataset.near) { v.dataset.near = 1; posters(); } });
+if (!calm && !thrifty) addEventListener('load', () => seen($$('video'), { threshold: 0.35 }, (v, on) => {
+	if (!on) return v.pause();
+	if (!v.src) { v.muted = true; v.src = film(v) + '.mp4'; }
+	v.play().catch(() => {});
+}), { once: true });
+seen([$('#acts')], {}, (e, on, entry) => $('#bar').classList.toggle('up', !on && entry.boundingClientRect.top < 0));
+
+// ---- the looks: nine tiles round the tenth. Changing the look is a merge:
+// they fly together, flash, and the next look comes out.
+let now = -1, busy = false, tour = null, touched = false;
+const stage = $('#stage'), ring = $('.ring'), core = $('.core'), skies = $$('.sky'), places = [];
+for (let i = 0; i < 9; i++) { const a = document.createElement('i'), b = document.createElement('s'); a.style.setProperty('--a', i * 40 + 'deg'); b.style.setProperty('--b', -i * 40 + 'deg'); b.style.backgroundPosition = `${i % 3 * 50}% ${Math.floor(i / 3) * 50}%`; a.append(b); ring.append(a); places.push(a); }
+const buttons = LOOKS.map((look, i) => { const b = document.createElement('button'); b.style.setProperty('--x', `${i % 8 * 100 / 7}%`); b.style.setProperty('--y', `${Math.floor(look.at / 8) * 20}%`); b.style.setProperty('--x', `${look.at % 8 * 100 / 7}%`); b.setAttribute('aria-pressed', 'false'); b.onclick = () => { touched = true; clearTimeout(tour); show(i); }; $('#picks').append(b); return b; });
+const tell = () => { const look = LOOKS[now], tr = root.lang === 'tr'; $('#name').textContent = look[tr ? 'tr' : 'en']; $('#rare').textContent = RARE[look.rarity][tr ? 1 : 0]; $('#rare').style.setProperty('--r', RARE[look.rarity][2]); buttons.forEach((b, i) => { b.setAttribute('aria-label', LOOKS[i][tr ? 'tr' : 'en']); b.setAttribute('aria-pressed', i === now); }); };
+const ready = (src) => { const pic = new Image(); pic.src = src; return pic.decode().catch(() => {}); };
+const fetchLook = (i) => Promise.all([ready(`/looks/${LOOKS[i].id}.webp`), ready(`/looks/${LOOKS[i].id}-top.webp`)]);
+const wear = (i) => {
+	const look = LOOKS[i]; now = i;
+	skies.reverse(); skies[0].style.background = `linear-gradient(#${look.top},#${look.bottom})`; skies[0].style.opacity = 1; skies[1].style.opacity = 0;
+	places.forEach((p) => { p.firstChild.style.backgroundImage = `url(/looks/${look.id}.webp)`; }); core.src = `/looks/${look.id}-top.webp`; tell();
+};
+async function show(i) {
+	if (busy || i === now) return;
+	busy = true; const first = now < 0;
+	await fetchLook(i);
+	const at = (k, r, size) => `rotate(${k * 40}deg) translateY(${r}%) scale(${size})`;
+	if (!first && !calm) {
+		places.forEach((p, k) => p.animate([{ transform: at(k, -35.5, 1), opacity: 1 }, { transform: at(k, 0, 0.25), opacity: 0.7 }], { duration: 300, delay: k * 16, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'both' }));
+		await core.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)', offset: 0.55 }, { transform: 'scale(.3)', opacity: 0 }], { duration: 440, easing: 'ease-in', fill: 'both' }).finished;
 	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
+	wear(i);
+	if (!calm) {
+		$('.flash').animate([{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 620, easing: 'cubic-bezier(.1,.7,.3,1)' });
+		stage.getAnimations({ subtree: true }).forEach((a) => { if (!(a instanceof CSSAnimation) && a.playState === 'finished') a.cancel(); });
+		core.animate([{ transform: 'scale(.2)', opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: 'scale(1)' }], { duration: 560, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+		await Promise.all(places.map((p, k) => p.animate([{ transform: at(k, 0, 0.2), opacity: 0 }, { opacity: 1, offset: 0.35 }, { transform: at(k, -35.5, 1) }], { duration: 620, delay: 50 + k * 18, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards' }).finished));
 	}
-
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
-	}
-}());
-		</script>
-	</body>
+	busy = false;
+	if (innerWidth < 860 && !first) buttons[i].parentNode.scrollTo({ left: buttons[i].offsetLeft - innerWidth / 2 + 32, behavior: calm ? 'auto' : 'smooth' });
+	// On its own it shows a dozen, then rests; a touch stops it at once.
+	if (!touched && !calm && i < 11) { clearTimeout(tour); tour = setTimeout(next, 2600); }
+}
+let watched = false;
+const next = () => { if (touched) return; if (watched && !document.hidden) show(now + 1); else tour = setTimeout(next, 1200); };
+addEventListener('load', () => setTimeout(() => seen([$('#looks')], { rootMargin: '500px' }, (e, on) => { if (on && now < 0) { root.style.setProperty('--all', 'url(/looks/all.webp)'); show(0); } }), 400), { once: true });
+seen([stage], { threshold: 0.5 }, (e, on) => { watched = on; });
+seen([$('.show'), stage], {}, (e, on) => e.classList.toggle('rest', !on));
+speak(); count('site_home_open');
+</script>
+</body>
 </html>
-
