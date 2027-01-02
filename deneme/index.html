@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Trinova: Merge Puzzle</title>
+<link rel="icon" type="image/png" href="index.144x144.png">
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png">
+<link rel="manifest" href="index.manifest.json">
+<meta name="apple-mobile-web-app-title" content="Trinova">
+<style>
+html, body { margin: 0; height: 100%; background: #0d0829; color: #fff; overflow: hidden; overscroll-behavior: none; touch-action: none; }
+canvas { display: block; outline: none; }
+input, textarea { font-size: 16px !important; }
+#status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #0d0829; }
+#status img { width: 100%; height: 100%; object-fit: contain; }
+#status .bar { position: absolute; left: 30%; right: 30%; bottom: 9%; height: 6px; border-radius: 3px; background: #ffffff22; overflow: hidden; }
+#status .bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #7fd4ff, #ff9ad5); transform: translateX(-100%); transition: transform .3s linear; }
+/* While the engine starts the page itself stands still, for seconds on a
+   phone. What only moves something goes on all the same: the last fifth of the
+   bar, and a gleam over it. */
+#status .bar i.starts { transition: transform 20s cubic-bezier(.1, .55, .3, 1); }
+#status .bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #ffffff70, transparent); transform: translateX(-100%); animation: gleam 1.5s linear infinite; }
+@keyframes gleam { to { transform: translateX(100%); } }
+#told { position: absolute; left: 8%; right: 8%; bottom: 5%; display: grid; gap: 12px; justify-items: center; font: 700 17px/1.35 ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; }
+#told[hidden] { display: none; }
+#told small { font-weight: 400; font-size: 12px; opacity: .6; overflow-wrap: anywhere; }
+#told small:empty { display: none; }
+#told button { min-width: 210px; min-height: 54px; padding: 7px 22px; border: 0; border-radius: 22px; background: linear-gradient(180deg, #ffdf7e, #ffbf34); color: #2a1500; font: inherit; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+#status.asks .bar { display: none; }
+</style>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trinova">
+<meta property="og:url" content="https://trinovagame.github.io/deneme/">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Trinova: Merge Puzzle">
+<meta property="og:description" content="A free merge puzzle for iPhone and iPad. Bring three matching tiles together and start the chain. No lives, works offline.">
+<meta property="og:image" content="https://trinovagame.github.io/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trinova: Merge Puzzle">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Trinova: Merge Puzzle">
+<meta name="twitter:description" content="A free merge puzzle for iPhone and iPad. Bring three matching tiles together and start the chain. No lives, works offline.">
+<meta name="twitter:image" content="https://trinovagame.github.io/og/home.jpg">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="status"><img src="cover.webp" alt=""><div class="bar"><i></i></div><div id="told" role="alert" hidden><span></span><small></small><button></button></div></div>
+<script>
+/* What the page itself says, in the phone's language when it is one of the
+   game's (services/localization/strings.csv, by tools/portal/pack.py). */
+window.trinovaWords = (function () {
+	var all = {"en":{"again":"Try again","get":"Get it free","play":"Play in the browser","size":"about 17 MB","safari":"Open in Safari","lost":"The connection was lost.","stopped":"The game has stopped.","cannot":"This browser can't open the game. Try Chrome or Safari."},"tr":{"again":"Tekrar dene","get":"Ücretsiz indir","play":"Tarayıcıda oyna","size":"yaklaşık 17 MB","safari":"Safari'de aç","lost":"Bağlantı koptu.","stopped":"Oyun durdu.","cannot":"Bu tarayıcı oyunu açamıyor. Chrome ya da Safari'de dene."},"es":{"again":"Reintentar","get":"Descargar gratis","play":"Jugar en el navegador","size":"unos 17 MB","safari":"Abrir en Safari","lost":"Se perdió la conexión.","stopped":"El juego se detuvo.","cannot":"Este navegador no puede abrir el juego. Prueba con Chrome o Safari."},"pt_BR":{"again":"Tentar de novo","get":"Baixar grátis","play":"Jogar no navegador","size":"cerca de 17 MB","safari":"Abrir no Safari","lost":"A conexão caiu.","stopped":"O jogo parou.","cannot":"Este navegador não consegue abrir o jogo. Tente no Chrome ou no Safari."},"de":{"again":"Nochmal","get":"Gratis laden","play":"Im Browser spielen","size":"etwa 17 MB","safari":"In Safari öffnen","lost":"Die Verbindung ist weg.","stopped":"Das Spiel ist stehen geblieben.","cannot":"Dieser Browser kann das Spiel nicht öffnen. Versuch es mit Chrome oder Safari."},"fr":{"again":"Réessayer","get":"Télécharger gratuitement","play":"Jouer dans le navigateur","size":"environ 17 Mo","safari":"Ouvrir dans Safari","lost":"La connexion est coupée.","stopped":"Le jeu s'est arrêté.","cannot":"Ce navigateur ne peut pas ouvrir le jeu. Essaie avec Chrome ou Safari."},"it":{"again":"Riprova","get":"Scarica gratis","play":"Gioca nel browser","size":"circa 17 MB","safari":"Apri in Safari","lost":"La connessione è caduta.","stopped":"Il gioco si è fermato.","cannot":"Questo browser non riesce ad aprire il gioco. Prova con Chrome o Safari."},"ru":{"again":"Ещё раз","get":"Скачать бесплатно","play":"Играть в браузере","size":"около 17 МБ","safari":"Открыть в Safari","lost":"Связь прервалась.","stopped":"Игра остановилась.","cannot":"Этот браузер не может открыть игру. Попробуй Chrome или Safari."},"id":{"again":"Coba lagi","get":"Unduh gratis","play":"Main di browser","size":"sekitar 17 MB","safari":"Buka di Safari","lost":"Koneksi terputus.","stopped":"Gamenya berhenti.","cannot":"Browser ini tidak bisa membuka gamenya. Coba Chrome atau Safari."}}, lang = [].concat(navigator.languages || navigator.language || []).map(function (l) {
+		return Object.keys(all).filter(function (k) { return k.slice(0, 2) === l.slice(0, 2).toLowerCase(); })[0];
+	}).filter(Boolean)[0] || 'en';
+	document.documentElement.lang = lang.replace('_', '-');
+	return all[lang];
+})();
+/* Something does not come, or does not go: says so and offers another try.
+   `why` is small print, for whoever sends us a picture of it. */
+window.trinovaAsk = (function () {
+	var status = document.getElementById('status'), told = document.getElementById('told'), parts = told.children;
+	return function (text, then, why) {
+		/* The cover is back when the game was there already. */
+		if (!status.parentNode) { document.body.appendChild(status); }
+		parts[0].textContent = text; parts[1].textContent = why || ''; parts[2].textContent = trinovaWords.again;
+		parts[2].onclick = function () { told.hidden = true; status.classList.remove('asks'); then(); };
+		told.hidden = false; status.classList.add('asks');
+	};
+})();
+window.trinovaAnew = function () { window.trinovaGuard = false; location.reload(); };
+</script>
+<style>
+#first { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 10px; width: calc(100% - 32px); max-width: 420px; margin: 0 auto; padding-bottom: 24px; font: 800 20px/1.15 ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; }
+#first[hidden] { display: none; }
+#first a, #first button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 66px; padding: 7px 14px; border: 0; border-radius: 22px; background: linear-gradient(180deg, #ffdf7e, #ffbf34); color: #2a1500; font: inherit; text-decoration: none; box-shadow: 0 10px 34px rgba(255, 184, 40, .34); -webkit-tap-highlight-color: transparent; cursor: pointer; }
+#first button { min-height: 54px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 17px; box-shadow: none; }
+#first small { font-size: 13px; font-weight: 700; opacity: .74; }
+#status.first img { height: calc(100% - 170px); align-self: flex-start; }
+#status.first:not(.coming) .bar { display: none; }
+</style>
+<div id="first" hidden>
+<a id="first-get" href="#"><span></span><small>App Store</small></a>
+<button id="first-play"><span></span><small></small></button>
+</div>
+<script>
+/* Our own page's kit (DESIGN.md 19.1), in the place of a web game site's: no
+   ads, and it may lead to the App Store and to our other pages. */
+(function () {
+	var STORE = 'https://apps.apple.com/app/apple-store/id6829238316?pt=129699736&ct=play&mt=8', T = window.trinovaWords;
+	var ua = navigator.userAgent, apple = /iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+	var first = document.getElementById('first'), status = document.getElementById('status');
+	/* A game in progress asks before the page is left (GameScreen). */
+	window.trinovaGuard = false;
+	window.addEventListener('beforeunload', function (e) { if (window.trinovaGuard) { e.preventDefault(); e.returnValue = ''; } });
+	/* The game's taps reach the page a moment after the finger, when Safari
+	   opens no new page any more: the address then opens in this one. */
+	var open = window.open;
+	function leave(address) { window.trinovaGuard = false; location.href = address; }
+	window.open = function (address, name) { var page = open.call(window, address, name); if (!page) { leave(address); } return page; };
+
+	/* index.service.worker.js keeps the game on this device, so that it opens
+	   at once and without a connection. A new build is looked for at launch, on
+	   each return to the page and every quarter of an hour. Once all of it is
+	   here the page starts anew by itself, but only right after the launch and
+	   with no game in progress; later the game offers it (GameScreen,
+	   "_update_ready"). On a first visit it is the game that comes first. */
+	var worker = navigator.serviceWorker, came = location.href;
+	window.trinovaUpdateReady = false;
+	function keep() {
+		var had = !!worker.controller, anew = false;
+		worker.addEventListener('controllerchange', function () {
+			if (!had) {
+				had = true;
+				/* What the game has fetched meanwhile is kept with the rest. */
+				hand();
+				return;
+			}
+			if (anew || window.trinovaGuard || performance.now() > 30000) { window.trinovaUpdateReady = true; return; }
+			anew = true;
+			/* The address may have asked for a door the game has taken off it. */
+			if (came === location.href) { location.reload(); } else { location.replace(came); }
+		});
+		worker.register('index.service.worker.js').then(function (reg) {
+			function take(one) { if (one && worker.controller) { one.postMessage('claim'); } }
+			function watch(one) { if (one) { one.addEventListener('statechange', function () { if (one.state === 'installed') { take(one); } }); } }
+			function look() { reg.update().catch(function () {}); }
+			take(reg.waiting); watch(reg.installing);
+			reg.addEventListener('updatefound', function () { watch(reg.installing); });
+			document.addEventListener('visibilitychange', function () { if (!document.hidden) { look(); } });
+			setInterval(look, 900000);
+			look();
+		}).catch(function () {});
+	}
+	if (worker && worker.controller) { keep(); }
+	/* After a first visit the page gives the worker what it has: the browser
+	   inside an app throws files as large as the two big ones away, and the
+	   worker would have all 17 MB sent a second time. Each goes under the mark
+	   of what is really in it, so the worker finds none that is not its own. */
+	function hand() {
+		var came = window.trinovaCame;
+		window.trinovaCame = {};
+		return caches.open('Trinova play-sw-cache-light').then(function (store) {
+			return Promise.all(Object.keys(came).map(function (name) {
+				return new Blob(came[name]).arrayBuffer().then(function (body) {
+					return crypto.subtle.digest('SHA-256', body).then(function (sum) {
+						var mark = Array.from(new Uint8Array(sum, 0, 8), function (n) { return (n + 256).toString(16).slice(1); }).join('');
+						return store.put(new URL(name.split('?')[0] + '?' + mark, location.href.split(/[?#]/)[0]), new Response(body, { headers: { 'Content-Type': 'application/octet-stream' } }));
+					});
+				});
+			}));
+		}).catch(function () {});
+	}
+
+	/* Whoever has an iPhone or iPad can have the app: before the game comes
+	   the page asks once, the App Store first. Not those who were asked by the
+	   page of ours they came from, have played here or keep the game on their
+	   home screen. */
+	function asked(tell) {
+		var from = '';
+		try { from = new URL(document.referrer); } catch (e) {}
+		if (navigator.standalone || matchMedia('(display-mode: standalone)').matches || (from && from.origin === location.origin && /^\/(duel\/.*)?$/.test(from.pathname))) { tell(true); return; }
+		function once(yes) { if (tell) { tell(yes); tell = null; } }
+		setTimeout(once, 800, false);
+		try { indexedDB.databases().then(function (all) { once(all.some(function (one) { return one.name === '/userfs'; })); }, function () { once(false); }); } catch (e) { once(false); }
+	}
+	function ask(go) {
+		var get = document.getElementById('first-get'), play = document.getElementById('first-play');
+		function say(button, text, small) { button.firstChild.textContent = text; if (small) { button.lastChild.textContent = small; } }
+		say(get, T.get); say(play, T.play, T.size);
+		get.href = STORE;
+		/* Instagram's own browser sometimes swallows the App Store's address. */
+		get.addEventListener('click', function () { if (/Instagram/.test(ua)) { setTimeout(function () { if (!document.hidden) { say(get, T.safari); get.href = 'x-safari-' + STORE; } }, 2500); } });
+		play.addEventListener('click', function () { first.hidden = true; status.classList.add('coming'); go(); });
+		status.classList.add('first'); first.hidden = false;
+	}
+	window.trinovaSite = {
+		start: function (go) { if (!apple) { go(); return; } asked(function (yes) { if (yes) { go(); } else { ask(go); } }); },
+		loaded: function () { if (worker && !worker.controller) { setTimeout(function () { hand().then(keep); }, 3000); } },
+		play: function () {},
+		/* The game's own way to the App Store (portal/own/store_door.gd). */
+		apple: apple,
+		store: function () { if (apple) { leave(STORE); } else { window.open(STORE, '_blank'); } }
+	};
+})();
+</script>
+<script>
+/* Fetches a file beside this page for the game (portal/page.gd). What has come
+   stays in trinovaCame for the worker of our own page (portal/own/kit.html),
+   as long as that is not there to keep it itself. */
+window.trinovaCame = {};
+window.trinovaFile = function (name, tell) {
+	fetch(name).then(function (answer) { return answer.ok ? answer.arrayBuffer() : null; }).then(function (body) {
+		if (body && navigator.serviceWorker && !navigator.serviceWorker.controller) { window.trinovaCame[name] = [body]; }
+		tell(body);
+	}).catch(function () { tell(null); });
+};
+/* A swipe must never scroll the page. */
+document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+/* iPhone: when the keyboard closes or the phone turns, Safari can leave the
+   page shifted, and the game draws nothing new until the screen changes. So
+   the page is put back and the game is told that it did. */
+(function () {
+	function settle() { window.scrollTo(0, 0); window.dispatchEvent(new Event('resize')); }
+	function later() { setTimeout(settle, 250); setTimeout(settle, 700); }
+	if (window.visualViewport) { window.visualViewport.addEventListener('resize', later); }
+	document.addEventListener('focusout', later);
+	window.addEventListener('orientationchange', later);
+	document.addEventListener('visibilitychange', function () { if (!document.hidden) { later(); } });
+})();
+/* iPhone: the page says it plays media, so the game is heard with the ring
+   switch on silent, as a video is; and a sound engine the phone has stopped (a
+   call, the lock, another app) is started again by the next touch. A page that
+   is left (another app or tab, the lock) falls silent, and its music goes on
+   from there on return: Android would play it on in the player's pocket, and
+   the engine tells the game nothing of it. And nothing is heard before this
+   page has been touched: the browser inside an app (Instagram's on Android)
+   would let the music begin by itself. */
+(function () {
+	try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; } } catch (e) {}
+	var Native = window.AudioContext || window.webkitAudioContext, made = window.trinovaAudio = [], touched = false;
+	if (!Native) { return; }
+	function Kept(options) {
+		var context = options === undefined ? new Native() : new Native(options);
+		made.push(context);
+		if (!touched) { context.suspend(); }
+		return context;
+	}
+	Kept.prototype = Native.prototype;
+	window.AudioContext = Kept;
+	if (window.webkitAudioContext) { window.webkitAudioContext = Kept; }
+	function wake() { if (touched) { made.forEach(function (context) { if (context.state !== 'running' && context.state !== 'closed') { context.resume(); } }); } }
+	/* Whoever is back before the sound has stopped hears it go on. */
+	function rest() { made.forEach(function (context) { if (context.state === 'running') { context.suspend().then(function () { if (!document.hidden) { wake(); } }); } }); }
+	['touchstart', 'touchend', 'pointerup', 'mousedown', 'keydown'].forEach(function (name) { document.addEventListener(name, function () { touched = true; wake(); }, true); });
+	document.addEventListener('visibilitychange', function () { if (document.hidden) { rest(); } else { wake(); } });
+	window.addEventListener('pageshow', wake);
+})();
+/* The screen stays on while the player thinks, as in the app: until three
+   minutes after the last touch (GameScreen.DARK_SECONDS), which the engine
+   cannot ask a browser for. It is asked at the end of a touch: before that
+   Safari knows of no touch and refuses. A page that is left gives it back by
+   itself. A site that has the game in a frame may not allow it: then it is not
+   asked at all, Chrome would write an error at every touch. */
+(function () {
+	var THINKS = 180000, held = null, asked = false, end = 0, may = document.featurePolicy;
+	if (!navigator.wakeLock || (may && !may.allowsFeature('screen-wake-lock'))) { return; }
+	function light() {
+		clearTimeout(end); end = setTimeout(function () { if (held) { held.release(); } }, THINKS);
+		if (held || asked) { return; }
+		asked = true;
+		navigator.wakeLock.request('screen').then(function (lock) {
+			asked = false; held = lock;
+			lock.addEventListener('release', function () { held = null; });
+		}, function () { asked = false; });
+	}
+	['touchend', 'mousedown', 'keydown'].forEach(function (name) { document.addEventListener(name, light, true); });
+})();
+/* The browser inside an app knows no share menu and may refuse the clipboard:
+   the game would say "copied" with nothing in it. Then the old way is taken. */
+(function () {
+	var board = navigator.clipboard, write = board && board.writeText;
+	function old(text) {
+		var page = document.createElement('textarea'), done = false;
+		page.value = text; page.readOnly = true; page.style.cssText = 'position:fixed;top:0;opacity:0';
+		document.body.appendChild(page); page.select(); page.setSelectionRange(0, text.length);
+		try { done = document.execCommand('copy'); } catch (e) {}
+		page.remove(); document.getElementById('canvas').focus();
+		if (!done) { throw new Error('the clipboard is closed'); }
+	}
+	function copy(text) { return write ? write.call(board, text).catch(function () { old(text); }) : Promise.resolve().then(function () { old(text); }); }
+	try { if (board) { Object.defineProperty(board, 'writeText', { configurable: true, value: copy }); } else { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: copy } }); } } catch (e) {}
+})();
+/* A phone short of memory takes the graphics card away from a page it has in
+   the background. The engine would only say so, in English, and stand still.
+   Each move is saved, so the page starts anew and the game goes on: at once,
+   or when the player is back. Twice in a minute it asks first. */
+document.getElementById('canvas').addEventListener('webglcontextlost', function (e) {
+	e.preventDefault(); e.stopImmediatePropagation();
+	var last = 0;
+	try { last = Number(sessionStorage.getItem('trinova_lost')); sessionStorage.setItem('trinova_lost', String(Date.now())); } catch (x) {}
+	if (Date.now() - last < 60000) { trinovaAsk(trinovaWords.stopped, trinovaAnew); return; }
+	if (!document.hidden) { trinovaAnew(); return; }
+	document.addEventListener('visibilitychange', function () { if (!document.hidden) { trinovaAnew(); } });
+}, true);
+/* The engine gives each line, circle and polygon buffers of its own and throws
+   them away at its next redraw. To a browser making one is dearer than all the
+   rest of a picture, so used ones are handed out again: after a rest, as the
+   graphics card may still be reading them, and as bare as new ones. What is
+   set already is not set again, and the one question that made the page wait
+   for the card in every picture is answered here. Nothing looks different
+   (tools/portal/checks/drawing.mjs compares); it only comes sooner. */
+(function () {
+	var POINTS = 34962, INDICES = 34963, SCISSOR = 3089, REST = 1024, MOST = 4096, LARGE = 16384;
+	var canvas = document.getElementById('canvas'), open = canvas.getContext, eased = null;
+	canvas.getContext = function (kind) {
+		var gl = open.apply(canvas, arguments);
+		if (gl && kind === 'webgl2' && gl !== eased) { eased = gl; ease(gl); }
+		return gl;
+	};
+	function ease(gl) {
+		var GL = WebGL2RenderingContext.prototype, scissor = false;
+		/* At rest: buffers of points and of indices (one never becomes the
+		   other), and vertex arrays. */
+		var points = [], indices = [], arrays = [];
+		/* In use: the vertex array and the buffer of points bound now. */
+		var none = array(null), now = none, bound = null;
+		function array(real) { return { real: real, on: 0, every: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], index: null, used: false }; }
+		/* What a buffer is for shows only when it is bound. */
+		function real(one, target) {
+			if (!one.real) {
+				one.home = target === POINTS ? points : target === INDICES ? indices : null;
+				one.real = one.home && one.home.length > REST ? one.home.shift() : GL.createBuffer.call(gl);
+			}
+			return one.real;
+		}
+		gl.createBuffer = function () { return { real: null, home: null, size: 0 }; };
+		gl.bindBuffer = function (target, one) {
+			if (target === POINTS) { bound = one || null; } else if (target === INDICES) { now.index = one || null; }
+			GL.bindBuffer.call(gl, target, one ? real(one, target) : null);
+		};
+		gl.bindBufferBase = function (target, at, one) { GL.bindBufferBase.call(gl, target, at, one ? real(one, target) : null); };
+		gl.bindBufferRange = function (target, at, one, from, size) { GL.bindBufferRange.call(gl, target, at, one ? real(one, target) : null, from, size); };
+		gl.bufferData = function (target, data, use, from, length) {
+			var one = target === POINTS ? bound : target === INDICES ? now.index : null;
+			if (one) { one.size = typeof data === 'number' ? data : length || data.byteLength; }
+			GL.bufferData.apply(gl, arguments);
+		};
+		gl.deleteBuffer = function (one) {
+			if (!one || !one.real) { return; }
+			if (one === bound) { gl.bindBuffer(POINTS, null); }
+			if (one === now.index) { gl.bindBuffer(INDICES, null); }
+			if (one.home && one.size <= LARGE && one.home.length < MOST) { one.home.push(one.real); } else { GL.deleteBuffer.call(gl, one.real); }
+			one.real = null;
+		};
+		gl.createVertexArray = function () {
+			if (arrays.length <= REST) { return array(GL.createVertexArray.call(gl)); }
+			var one = arrays.shift();
+			one.used = true;
+			return one;
+		};
+		gl.bindVertexArray = function (one) {
+			now = one || none;
+			GL.bindVertexArray.call(gl, now.real);
+			if (now.used) {
+				now.used = false;
+				for (var i = 0; i < 16; i++) { gl.disableVertexAttribArray(i); gl.vertexAttribDivisor(i, 0); }
+				if (now.index) { gl.bindBuffer(INDICES, null); }
+			}
+		};
+		gl.deleteVertexArray = function (one) {
+			if (!one || !one.real) { return; }
+			if (one === now) { gl.bindVertexArray(null); }
+			if (arrays.length < MOST) { var next = array(one.real); next.on = one.on; next.every = one.every; next.index = one.index; arrays.push(next); } else { GL.deleteVertexArray.call(gl, one.real); }
+			one.real = null;
+		};
+		gl.enableVertexAttribArray = function (i) { if (!(now.on >> i & 1)) { now.on |= 1 << i; GL.enableVertexAttribArray.call(gl, i); } };
+		gl.disableVertexAttribArray = function (i) { if (now.on >> i & 1) { now.on &= ~(1 << i); GL.disableVertexAttribArray.call(gl, i); } };
+		gl.vertexAttribDivisor = function (i, n) { if (now.every[i] !== n) { now.every[i] = n; GL.vertexAttribDivisor.call(gl, i, n); } };
+		gl.enable = function (what) { if (what === SCISSOR) { scissor = true; } GL.enable.call(gl, what); };
+		gl.disable = function (what) { if (what === SCISSOR) { scissor = false; } GL.disable.call(gl, what); };
+		gl.getParameter = function (what) { return what === SCISSOR ? scissor : GL.getParameter.call(gl, what); };
+	}
+})();
+/* The two big files come packed (gzip, written by tools/portal/pack.py), so
+   they are small whatever the server does, and are unpacked as they arrive.
+   Every browser that runs this engine has DecompressionStream.
+   On the way a phone's line breaks. The engine's own loader never hears of it
+   and would wait for ever; here the file goes on from where it was, also when
+   nothing has come for 15 seconds. When four tries in a row bring nothing the
+   page says so and asks; a line that is back is answer enough. What has come
+   is kept for our own page's worker (portal/own/kit.html). */
+(function () {
+	var packed = {"index.wasm": ["engine.bin?a1a6d45d70363dcf", 10054758], "index.pck": ["game.bin?2cee14842ce2ee8c", 6846768]}, plain = window.fetch, waiting = [], left = Object.keys(packed).length;
+	function again() { waiting.splice(0).forEach(function (go) { go(); }); }
+	window.addEventListener('online', function () { if (waiting.length) { document.querySelector('#told button').click(); } });
+	function whole(name, size) {
+		var got = 0, tries = 0, over = false, parts = [], stop, quiet = 0;
+		function watch(on) { clearTimeout(quiet); if (on) { quiet = setTimeout(function () { stop.abort(); }, 15000); } }
+		return new ReadableStream({
+			start: function (out) {
+				function take(answer) {
+					/* Gone, or the server's trouble: only a new page helps. */
+					if (!answer.ok) { over = true; watch(false); trinovaAsk(trinovaWords.lost, trinovaAnew, name.split('?')[0] + ' ' + answer.status); return; }
+					/* A server that knows no parts begins anew: what is here is left out. */
+					var reader = answer.body.getReader(), here = answer.status === 206 ? 0 : got;
+					return (function next() {
+						return reader.read().then(function (part) {
+							watch(!part.done);
+							if (part.done) { return; }
+							var bytes = part.value.subarray(Math.min(here, part.value.length));
+							here -= part.value.length - bytes.length;
+							if (bytes.length) { got += bytes.length; tries = 0; parts.push(bytes); out.enqueue(bytes); }
+							return next();
+						});
+					})();
+				}
+				function go() {
+					stop = new AbortController(); watch(true);
+					plain.call(window, name, { signal: stop.signal, headers: got ? { Range: 'bytes=' + got + '-' } : {} }).then(take).then(function () {
+						if (over) { return; }
+						if (got < size) { throw new Error('broken off'); }
+						over = true; window.trinovaCame[name] = parts; left--;
+						if (left) { out.close(); return; }
+						/* The last of them. The engine will have the page to itself
+						   from here on: the bar sets out on its last part before. */
+						var bar = document.querySelector('#status i');
+						bar.classList.add('starts'); bar.style.transform = 'translateX(-2%)';
+						var close = function () { if (out) { out.close(); out = null; } };
+						requestAnimationFrame(function () { requestAnimationFrame(close); }); setTimeout(close, 200);
+					}).catch(function () {
+						watch(false);
+						if (over) { return; }
+						if (++tries < 4) { setTimeout(go, 1000 * tries); return; }
+						tries = 0; waiting.push(go);
+						trinovaAsk(trinovaWords.lost, again);
+					});
+				}
+				go();
+			},
+			/* What came makes no sense: parts of two builds, or another page. */
+			cancel: function () { over = true; trinovaAsk(trinovaWords.lost, trinovaAnew); }
+		});
+	}
+	window.fetch = function (what, how) {
+		var file = typeof what === 'string' ? packed[what] : undefined;
+		if (!file) { return plain.apply(window, arguments); }
+		var type = /wasm$/.test(what) ? 'application/wasm' : 'application/octet-stream';
+		return Promise.resolve(new Response(whole(file[0], file[1]).pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': type } }));
+	};
+})();
+</script>
+<script src="index.js?5de97b6a52265e9a" onerror="trinovaAsk(trinovaWords.lost, trinovaAnew)"></script>
+<script>
+(function () {
+	var status = document.getElementById('status'), bar = status.querySelector('i');
+	/* This browser cannot run the game, or the engine gave up. */
+	function fail(why) { console.error(why); trinovaAsk(trinovaWords.cannot, trinovaAnew, why instanceof Error ? why.message : String(why)); }
+	/* The engine's file did not come: the page has said so. */
+	if (typeof Engine === 'undefined') { return; }
+	var missing = Engine.getMissingFeatures({ threads: false });
+	if (missing.length) { fail(missing.join(' ')); return; }
+	trinovaSite.start(function () {
+		new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7726048,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":""}).startGame({
+			onProgress: function (now, all) {
+				if (!(all > 0) || bar.classList.contains('starts')) { return; }
+				bar.style.transform = 'translateX(' + (80 * Math.min(now / all, 1) - 100) + '%)';
+			}
+		}).then(function () { status.remove(); }, fail);
+	});
+})();
+</script>
+</body>
+</html>
+
